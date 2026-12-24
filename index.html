@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>القليصي للعسل PRO</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Tahoma; background: #F1F5F9; padding-bottom: 90px; }
@@ -51,597 +53,142 @@ tr:nth-child(even) td { background:#F8FAFC; }
 </style>
 </head>
 <body>
-
 <div class="top">
-  <h1>🍯 القليصي <span>للعسل</span> PRO</h1>
-  <small id="whoNow"></small>
-  <div style="display:flex;gap:6px;margin-top:10px">
-    <button type="button" onclick="logout()" style="background:#C81E1E;color:#fff;padding:9px 14px;border-radius:999px;font-weight:900">🚪 خروج</button>
-    <button type="button" onclick="saveAllBtn()" style="background:#0E7A3D;color:#fff;padding:9px 14px;border-radius:999px;font-weight:900">💾 حفظ</button>
-    <button type="button" onclick="location.reload()" style="background:#334155;color:#fff;padding:9px 14px;border-radius:999px;font-weight:900">🔄 تحديث</button>
-  </div>
+<h1>🍯 القليصي <span>للعسل</span> PRO</h1>
+<small id="whoNow"></small>
+<div style="display:flex;gap:6px;margin-top:10px">
+<button type="button" onclick="logout()" style="background:#C81E1E;color:#fff;padding:9px 14px;border-radius:999px;font-weight:900">🚪 خروج</button>
+<button type="button" onclick="saveAllBtn()" style="background:#0E7A3D;color:#fff;padding:9px 14px;border-radius:999px;font-weight:900">💾 حفظ سحابي ☁️</button>
+<button type="button" onclick="location.reload()" style="background:#334155;color:#fff;padding:9px 14px;border-radius:999px;font-weight:900">🔄 تحديث</button>
 </div>
-
+<div id="cloudStatus" style="font-size:12px;margin-top:6px;text-align:center">☁️ جاري الاتصال بقاعدة البيانات...</div>
+</div>
 <div class="wrap">
-
-  <div id="loginPage">
-    <div class="card" style="text-align:center">
-      <h2>🍯 القليصي للعسل</h2>
-      <p>نظام المخازن والمبيعات - دخول آمن 🔒</p>
-      <select id="loginWho" onchange="pickRole()">
-        <option value="warehouse">📦 المخازن</option>
-        <option value="sales">🛒 المبيعات</option>
-        <option value="admin">👑 المدير</option>
-      </select>
-      <input id="loginPhone" placeholder="اسم المستخدم - اكتبه يدوياً" autocomplete="off">
-      <div class="passWrap">
-        <input id="loginPass" type="password" placeholder="كلمة المرور - اكتبها يدوياً" autocomplete="new-password">
-        <button type="button" onclick="togglePass()">👁️ إظهار</button>
-      </div>
-      <button type="button" class="btn o" onclick="doLogin()">دخول ›</button>
-      <button type="button" class="btn2" style="margin-top:8px" onclick="openForgot()">🔑 نسيت كلمة المرور؟ - إعادة تعيين</button>
-      <button type="button" class="btn2" style="margin-top:6px;background:#FFFBEB" onclick="fixPasswords()">🔧 إصلاح كلمات المرور - رجعها للافتراضي</button>
-      <p style="font-size:12px;color:#666">🔒 كلمة المرور مخفية - لا تظهر في الشاشة</p>
-      <div id="loginMsg" style="font-size:13px;color:#C81E1E"></div>
-    </div>
-
-    <div id="forgotBox" class="card hidden" style="border:2px solid #C9A227;background:#FFFBEB">
-      <h3>🔑 إعادة تعيين كلمة المرور</h3>
-      <label>اختر الحساب</label>
-      <select id="forgotRole">
-        <option value="warehouse">📦 المخازن</option>
-        <option value="sales">🛒 المبيعات</option>
-        <option value="admin">👑 المدير</option>
-      </select>
-      <label>اسم المستخدم</label>
-      <input id="forgotPhone" placeholder="اكتب اسم المستخدم - للتأكد" autocomplete="off">
-      <label>كلمة التأكيد - مفتاح الأمان</label>
-      <input id="forgotKey" type="password" placeholder="اكتب مفتاح الأمان" autocomplete="new-password">
-      <label>كلمة المرور الجديدة</label>
-      <input id="forgotNew" type="password" placeholder="كلمة مرور جديدة - 6 أحرف على الأقل" autocomplete="new-password">
-      <label>تأكيد كلمة المرور الجديدة</label>
-      <input id="forgotNew2" type="password" placeholder="اكتبها مرة ثانية" autocomplete="new-password">
-      <button type="button" class="btn gold" onclick="doResetPass()">✅ حفظ كلمة المرور الجديدة</button>
-      <button type="button" class="btn2" style="margin-top:6px" onclick="closeForgot()">✕ إلغاء</button>
-      <div id="forgotMsg" style="text-align:center;font-size:13px;margin-top:6px"></div>
-    </div>
-  </div>
-
-  <div id="mainPage" class="hidden">
-    <div class="card" style="text-align:center">
-      <span id="roleBadge" class="badge w"></span>
-      <div id="roleBanner" style="font-weight:900;margin-top:6px"></div>
-      <small id="roleDesc" style="color:#666"></small>
-      <div id="liveBar" style="font-size:12px;color:#166534;margin-top:6px"></div>
-    </div>
-
-    <div id="adminPanel" class="card hidden">
-      <h3>👑 لوحة المدير - ترحيل تلقائي ⚡ <span class="liveDot"></span> مباشر</h3>
-      <div id="newInvAlert" class="hidden" style="background:#FEF3C7;border:2px solid #C9A227;padding:10px;border-radius:10px;text-align:center;font-weight:900">🔔 وصلت فاتورة جديدة!</div>
-      <div class="stat">
-        <div><small>إجمالي المخزون</small><b id="stStock">0</b><small>كيلو</small></div>
-        <div><small>أوامر بانتظار الصرف</small><b id="stPend">0</b><small>أمر</small></div>
-        <div><small>عدد فواتير البيع</small><b id="stInvCount">0</b><small>فاتورة</small></div>
-        <div><small>إجمالي المبيعات</small><b id="stSalesTotal">0</b><small>ر.ي</small></div>
-        <div><small>مبيعات اليوم</small><b id="stToday">0</b><small>ر.ي</small></div>
-        <div><small>فواتير اليوم</small><b id="stTodayCount">0</b><small>فاتورة</small></div>
-      </div>
-
-      <!-- إعدادات النظام الجديدة - المدير فقط -->
-      <div class="card" style="background:#EFF6FF;border:2px solid #0F172A">
-        <h3>⚙️ إعدادات النظام - المدير فقط</h3>
-
-        <div style="background:#fff;padding:10px;border-radius:10px;margin-bottom:8px">
-          <h4 style="margin:0 0 6px">🍯 إضافة صنف جديد</h4>
-          <input id="newProdName" placeholder="مثال: سدر عصيمي - أو عسل سمر - اكتب اسم الصنف">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-            <div><label style="font-size:12px;font-weight:900">سعر الدبة الأولي - اختياري</label><input id="newProdDabba" type="number" placeholder="0"></div>
-            <div><label style="font-size:12px;font-weight:900">سعر الكيلو الأولي - اختياري</label><input id="newProdKilo" type="number" placeholder="0"></div>
-          </div>
-          <button type="button" class="btn g" onclick="addProduct()">➕ إضافة الصنف ✅</button>
-          <div id="prodListAdmin" style="font-size:13px;margin-top:8px"></div>
-        </div>
-
-        <div style="background:#fff;padding:10px;border-radius:10px;margin-bottom:8px">
-          <h4 style="margin:0 0 6px">💳 إضافة طريقة دفع جديدة</h4>
-          <input id="newPayName" placeholder="مثال: حوالة - شبكة - محفظة - اكتب طريقة الدفع">
-          <button type="button" class="btn gold" onclick="addPayment()">➕ إضافة طريقة الدفع ✅</button>
-          <div id="payListAdmin" style="font-size:13px;margin-top:8px"></div>
-        </div>
-
-        <div style="background:#fff;padding:10px;border-radius:10px">
-          <h4 style="margin:0 0 6px">⚖️ كم تحتوي الدبة كيلو؟</h4>
-          <p style="font-size:12px;color:#666;margin:0">الحالي: <b id="dabbaNow">7 كيلو</b> - كل الحسابات تعتمد عليه: توريد - فاتورة - أسعار</p>
-          <label>الدبة = كم كيلو؟</label>
-          <input id="dabbaKgInput" type="number" step="0.25" min="0.25" placeholder="7">
-          <div style="display:flex;gap:6px">
-            <button type="button" class="btn2" onclick="setDabbaKg(5)">5 كيلو</button>
-            <button type="button" class="btn2" onclick="setDabbaKg(7)">7 كيلو</button>
-            <button type="button" class="btn2" onclick="setDabbaKg(10)">10 كيلو</button>
-          </div>
-          <button type="button" class="btn" onclick="saveDabbaKg()">💾 حفظ وزن الدبة ✅</button>
-          <div id="dabbaMsg" style="font-size:12px;text-align:center;margin-top:6px"></div>
-        </div>
-      </div>
-
-      <div class="card" style="background:#FFFBEB;border:2px solid #C9A227">
-        <h3>🔑 تغيير كلمة المرور - المدير فقط</h3>
-        <select id="adminPassRole">
-          <option value="warehouse">📦 المخازن</option>
-          <option value="sales">🛒 المبيعات - موحدة مع المدير</option>
-          <option value="admin">👑 المدير - موحدة مع المبيعات</option>
-        </select>
-        <input id="adminPassNew" type="password" placeholder="كلمة جديدة - 6 أحرف على الأقل" autocomplete="new-password">
-        <input id="adminPassNew2" type="password" placeholder="اكتبها مرة ثانية" autocomplete="new-password">
-        <button type="button" class="btn gold" onclick="adminChangePass()">✅ حفظ كلمة المرور الجديدة</button>
-        <div id="adminPassMsg" style="text-align:center;font-size:12px;margin-top:6px"></div>
-      </div>
-
-      <div class="card" style="background:#FEF2F2;border:2px solid #C81E1E">
-        <h3>🔴 تصفير النظام - المدير فقط</h3>
-        <div id="resetPreview" style="background:#fff;padding:9px;border-radius:10px;font-size:13px"></div>
-        <button type="button" class="btn o" onclick="resetSystem()">🔴 تصفير النظام - الكميات والفواتير فقط ✅</button>
-        <p style="font-size:11px;color:#C81E1E;text-align:center">⚠️ لا يمكن التراجع - بيطلب مفتاح الأمان</p>
-      </div>
-
-      <div class="card" style="background:#FFFBEB;border:2px solid #C9A227">
-        <h3>🧾 فواتير البيع - ترحيل تلقائي ⚡</h3>
-        <div style="display:flex;gap:6px">
-          <input id="invSearch" placeholder="🔍 بحث - اسم الزبون / رقم الفاتورة..." oninput="renderInvoices()" style="flex:1">
-          <select id="invPayFilter" onchange="renderInvoices()" style="width:130px"></select>
-        </div>
-        <div style="display:flex;gap:6px;margin-top:6px">
-          <button type="button" class="btn2" onclick="filterInv('all')">الكل</button>
-          <button type="button" class="btn2" onclick="filterInv('today')">📅 اليوم</button>
-          <button type="button" class="btn2" onclick="filterInv('pending')">⏳ بانتظار الإرسال</button>
-          <button type="button" class="btn2" onclick="filterInv('sent')">✅ مرسلة</button>
-          <button type="button" class="btn2" onclick="copyInvoices()">📋 نسخ التقرير</button>
-        </div>
-        <div id="invSummary" style="background:#fff;padding:9px;border-radius:10px;margin-top:8px;font-size:13px;text-align:center"></div>
-        <div class="tableWrap" style="margin-top:8px">
-          <table>
-            <thead>
-              <tr><th>🧾 فاتورة</th><th>👤 الزبون / الدفع</th><th>🍯 الأصناف</th><th>💰 الإجمالي</th><th>📊 الحالة</th><th>⚙️</th></tr>
-            </thead>
-            <tbody id="invTableBody"></tbody>
-          </table>
-        </div>
-        <div id="invDetail" class="hidden" style="background:#fff;padding:10px;border-radius:10px;margin-top:8px;font-size:13px;white-space:pre-wrap"></div>
-      </div>
-
-      <button type="button" class="btn" style="margin-top:8px" onclick="showAdminReport()">📊 عرض تقرير الإشراف</button>
-      <div id="adminReport" class="hidden" style="background:#F8FAFC;padding:10px;border-radius:10px;margin-top:8px;font-size:13px"></div>
-
-      <div class="card" style="background:#F0FDF4;border:2px solid #25D366">
-        <h3>📱 إعدادات أرقام الواتساب - المدير فقط</h3>
-        <p style="font-size:12px;color:#666">الأرقام مخفية - اكتب الرقم الجديد للتغيير فقط</p>
-        <label>📩 رقم استقبال أوامر الصرف</label>
-        <input id="waOrder" type="password" placeholder="••••••••• - مخفي" autocomplete="new-password">
-        <label>📩 رقم استقبال طلبات التوريد</label>
-        <input id="waReq" type="password" placeholder="••••••••• - مخفي" autocomplete="new-password">
-        <label>📦 رقم واتساب المخازن</label>
-        <input id="waWarehouse" type="password" placeholder="••••••••• - مخفي" autocomplete="new-password">
-        <label>🛒 رقم واتساب المبيعات</label>
-        <input id="waSales" type="password" placeholder="••••••••• - مخفي" autocomplete="new-password">
-        <label>👑 رقم واتساب المدير</label>
-        <input id="waAdmin" type="password" placeholder="••••••••• - مخفي" autocomplete="new-password">
-        <div id="waPreview" style="background:#fff;padding:10px;border-radius:10px;font-size:13px;margin-top:6px"></div>
-        <button type="button" class="btn g" onclick="saveWaSettings()">💾 حفظ أرقام الواتساب ✅</button>
-        <button type="button" class="btn2" style="margin-top:6px" onclick="resetWaSettings()">↩️ استعادة الأرقام الافتراضية</button>
-      </div>
-
-      <div class="card" style="margin-top:10px">
-        <h4>📩 طلبات التوريد من المخازن</h4>
-        <div id="reqList">لا توجد طلبات</div>
-      </div>
-    </div>
-
-    <div id="warehousePanel" class="card hidden">
-      <h3>📦 لوحة المخازن</h3>
-      <p style="font-size:12px;color:#0E7A3D;text-align:center;font-weight:900">✅ الخصم تلقائي عند إرسال أمر الصرف</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-        <button type="button" class="btn g" onclick="openSec('supply')">📥 توريد جديد</button>
-        <button type="button" class="btn gold" onclick="openSec('reqSupply')">📩 طلب توريد مخزني</button>
-      </div>
-    </div>
-
-    <div id="salesPanel" class="card hidden">
-      <h3>🛒 لوحة المبيعات</h3>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-        <button type="button" class="btn gold" onclick="openSec('inv')">🧾 فاتورة جديدة</button>
-        <button type="button" class="btn gold" onclick="openSec('prices')">💰 تعديل الأسعار - يدوي</button>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px">
-        <button type="button" class="btn2" onclick="openSec('mySales')">📊 فواتيري المرحلة للمدير</button>
-      </div>
-      <p style="font-size:12px;color:#666;text-align:center">⚡ الإرسال يخصم من المخزون تلقائياً - الدبة = <b class="dabbaLabel">7 كيلو</b></p>
-    </div>
-
-    <div id="secMySales" class="card hidden">
-      <h3>📊 فواتيري المرحلة للمدير - تلقائي ⚡</h3>
-      <div id="mySalesSummary" style="background:#FFFBEB;padding:9px;border-radius:10px;text-align:center;font-weight:900"></div>
-      <div id="mySalesList"></div>
-      <button type="button" class="btn2" style="margin-top:6px" onclick="closeSec()">✕ إغلاق</button>
-    </div>
-
-    <div id="secReqSupply" class="card hidden">
-      <h3>📩 طلب توريد مخزني - المخازن فقط</h3>
-      <select id="reqProd" onchange="updateReqInfo()"></select>
-      <div id="reqInfo" style="background:#F8FAFC;padding:9px;border-radius:10px;font-size:13px"></div>
-      <label>الكمية المطلوبة - عدد الدبب (الدبة = <span class="dabbaLabel">7 كيلو</span>)</label>
-      <input id="reqDabba" type="number" value="2" oninput="syncReqFromDabba()">
-      <label>الكيلو المطلوب</label>
-      <input id="reqKg" type="number" value="14" oninput="syncReqFromKg()">
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn2" onclick="addReqDabba(1)">+1 دبة</button>
-        <button type="button" class="btn2" onclick="addReqDabba(5)">+5 دبب</button>
-        <button type="button" class="btn2" onclick="addReqDabba(10)">+10 دبب</button>
-      </div>
-      <label>درجة الأهمية</label>
-      <select id="reqUrgent">
-        <option>🟢 عادي - عند توفره</option>
-        <option>🟡 مستعجل - خلال يومين</option>
-        <option>🔴 عاجل جداً - المخزون خلص</option>
-      </select>
-      <label>ملاحظة</label>
-      <textarea id="reqNote" rows="2" placeholder="مثال: المخزون قرب يخلص"></textarea>
-      <div id="reqPreview" style="background:#FFFBEB;padding:10px;border-radius:10px;font-size:12px;white-space:pre-wrap"></div>
-      <button type="button" class="btn o" id="btnSendReq" onclick="sendReqSupply()" style="background:#25D366;color:#fff;font-size:16px">📩 إرسال طلب توريد - واتساب ✅</button>
-      <a id="reqWaLink" class="waBtn" href="#" target="_blank">💬 فتح واتساب مباشرة</a>
-      <button type="button" class="btn2" onclick="copyReqSupply()">📋 نسخ طلب التوريد</button>
-      <button type="button" class="btn2" style="margin-top:6px" onclick="closeSec()">✕ إغلاق</button>
-      <div id="reqStatus" style="text-align:center;font-size:12px;color:#666;margin-top:6px"></div>
-    </div>
-
-    <div id="secPrices" class="card hidden">
-      <h3>💰 تعديل الأسعار - المبيعات فقط - يدوي 100% ✍️</h3>
-      <div class="manualTag">✍️ الأسعار يدوية - اكتب السعر اللي تبيه - النظام ما يحسب شي تلقائي</div>
-      <select id="prProd" onchange="loadPrices()"></select>
-      <div class="priceGrid">
-        <div><label>📦 سعر الدبة (<span class="dabbaLabel">7 كيلو</span>) - اكتبه يدوياً</label><input id="prDabba" type="number" placeholder="مثال: 70000"></div>
-        <div><label>⚖️ سعر الكيلو - اكتبه يدوياً</label><input id="prKilo" type="number" placeholder="مثال: 10000"></div>
-        <div><label>½ سعر النصف كيلو - اكتبه يدوياً</label><input id="prHalf" type="number" placeholder="مثال: 5000"></div>
-        <div><label>¼ سعر الربع كيلو - اكتبه يدوياً</label><input id="prQuarter" type="number" placeholder="مثال: 2500"></div>
-      </div>
-      <div style="display:flex;gap:6px;margin-top:6px">
-        <button type="button" class="btn2" onclick="autoPrices()">✨ احسب الباقي من سعر الكيلو - اختياري</button>
-        <button type="button" class="btn2" onclick="autoFromDabba()">✨ احسب الباقي من سعر الدبة - اختياري</button>
-      </div>
-      <div id="prPreview" style="background:#FFFBEB;padding:10px;border-radius:10px;text-align:center;font-weight:900;margin-top:6px"></div>
-      <button type="button" class="btn gold" onclick="savePrices()">💾 حفظ الأسعار اللي كتبتها ✅</button>
-      <button type="button" class="btn2" style="margin-top:6px" onclick="closeSec()">✕ إغلاق</button>
-    </div>
-
-    <div id="secSupply" class="card hidden">
-      <h3>📥 توريد - المخازن فقط</h3>
-      <select id="sProd" onchange="updateSupplyInfo()"></select>
-      <div id="sInfo" style="background:#F8FAFC;padding:9px;border-radius:10px;font-size:13px"></div>
-      <label>عدد الدبب (الدبة = <span class="dabbaLabel">7 كيلو</span>)</label>
-      <input id="sDabba" type="number" value="1" oninput="syncSupplyFromDabba()">
-      <label>الكيلو</label>
-      <input id="sKg" type="number" value="7" oninput="syncSupplyFromKg()">
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn2" onclick="addDabba(1)">+1 دبة</button>
-        <button type="button" class="btn2" onclick="addDabba(5)">+5 دبب</button>
-        <button type="button" class="btn2" onclick="addDabba(10)">+10 دبب</button>
-      </div>
-      <div id="sCalc" style="background:#F0FDF4;padding:10px;border-radius:10px;text-align:center;font-weight:900;margin-top:6px"></div>
-      <button type="button" class="btn g" onclick="doSupply()">📥 تنفيذ التوريد ✅</button>
-      <button type="button" class="btn" style="margin-top:6px" onclick="saveAllBtn()">💾 حفظ المخزون الآن</button>
-      <button type="button" class="btn2" style="margin-top:6px" onclick="closeSec()">✕ إغلاق</button>
-    </div>
-
-    <div id="secInv" class="card hidden">
-      <h3>🧾 فاتورة - المبيعات فقط - أسعار يدوية ✍️</h3>
-      <div class="manualTag">✍️ سعر الوحدة يدوي - اكتب السعر اللي اتفقت عليه - النظام ما يغيره تلقائي</div>
-      <input id="cName" placeholder="اسم الزبون">
-      <input id="cPhone" placeholder="جوال الزبون">
-      <select id="cPay"></select>
-      <select id="iProd" onchange="onProdChange()"></select>
-      <div id="prodPricesInfo" style="background:#F8FAFC;padding:9px;border-radius:10px;font-size:12px"></div>
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn2" onclick="useSavedPrice()">📋 استخدم السعر المحفوظ</button>
-        <button type="button" class="btn2" onclick="clearManualPrice()">🧹 امسح السعر واكتب جديد</button>
-      </div>
-      <label style="font-weight:900">🍯 اختر وحدة البيع:</label>
-      <div class="unitBox">
-        <button type="button" id="uDabba" class="unitBtn" onclick="setUnit('dabba')">📦 دبة<br><small id="upDabba">-</small></button>
-        <button type="button" id="uKilo" class="unitBtn on" onclick="setUnit('kilo')">⚖️ كيلو<br><small id="upKilo">-</small></button>
-        <button type="button" id="uHalf" class="unitBtn" onclick="setUnit('half')">½ نصف كيلو<br><small id="upHalf">-</small></button>
-        <button type="button" id="uQuarter" class="unitBtn" onclick="setUnit('quarter')">¼ ربع كيلو<br><small id="upQuarter">-</small></button>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-        <div><label>العدد</label><input id="iCount" type="number" value="1" min="1" oninput="calcSale()"></div>
-        <div><label>الكيلو المحسوب</label><input id="iQty" type="number" value="1" step="0.25" readonly style="background:#F8FAFC;font-weight:900"></div>
-      </div>
-      <div id="saleCalc" style="background:#FFFBEB;padding:10px;border-radius:10px;text-align:center;font-weight:900">1 × كيلو = 1 كيلو</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-        <div><label>سعر الوحدة المختارة - اكتبه يدوياً ✍️</label><input id="iUnitPrice" type="number" placeholder="اكتب سعر الوحدة هنا" oninput="calcFromUnit()"></div>
-        <div><label>سعر الكيلو - للعرض فقط</label><input id="iPrice" type="number" placeholder="للعرض فقط" readonly style="background:#F8FAFC"></div>
-      </div>
-      <div id="saleTotalPreview" style="background:#F0FDF4;padding:10px;border-radius:10px;text-align:center;font-weight:900">إجمالي السطر: 0 ر.ي</div>
-      <button type="button" class="btn g" onclick="addLine()">➕ إضافة للفاتورة - بالسعر اللي كتبته</button>
-      <div id="iLines"></div>
-      <div id="iTotal" style="background:#FFFBEB;padding:10px;text-align:center;font-weight:900">الإجمالي: 0</div>
-      <button type="button" class="btn gold" onclick="preview()">👁️ معاينة الفاتورة - ترحيل للمدير - بدون خصم</button>
-      <button type="button" class="btn" style="margin-top:6px" onclick="saveAllBtn()">💾 حفظ</button>
-      <div id="invBox" class="hidden" style="margin-top:10px">
-        <div class="inv">
-          <div class="invTop">
-            <div><h2 style="margin:0">القليصي <span style="color:#F5D67B">للعسل</span></h2><small>القليصي للعسل 🍯</small></div>
-            <div style="background:#C9A227;color:#111;border-radius:8px;padding:8px;text-align:center"><small>فاتورة</small><br><b id="invNo"></b></div>
-          </div>
-          <div style="padding:10px">
-            <b>الزبون:</b> <span id="invCust"></span> • <span id="invPhone"></span><br>
-            <b>الدفع:</b> <span id="invPay"></span>
-            <div id="invItems" style="margin-top:8px"></div>
-            <div style="display:flex;justify-content:space-between;font-weight:900;font-size:17px;border-top:2px solid #0F172A;margin-top:8px;padding-top:8px"><span>الإجمالي</span><span id="invTotal" style="color:#0E7A3D"></span></div>
-            <div style="text-align:center;font-size:12px;margin-top:8px">شكراً لثقتكم بالقليصي للعسل 🍯<br>ختم: القليصي للعسل - ختم معتمد ✓</div>
-          </div>
-        </div>
-        <pre id="orderTxt" style="white-space:pre-wrap;background:#FFFBEB;border:1px solid #C9A227;border-radius:10px;padding:9px;font-size:12px"></pre>
-        <div id="autoTransferMsg" style="background:#E0F2FE;padding:9px;border-radius:10px;text-align:center;font-size:13px;font-weight:900">⚡ تم الترحيل التلقائي للمدير ✅</div>
-        <button type="button" class="btn o" id="btnSendOrder" onclick="sendOrder()" style="background:#25D366;color:#fff;font-size:16px">📩 إرسال أمر صرف - خصم تلقائي من المخزون + واتساب ✅</button>
-        <a id="waDirectLink" class="waBtn" href="#" target="_blank">💬 فتح واتساب المخازن مباشرة</a>
-        <button type="button" class="btn2" onclick="copyOrder()">📋 نسخ أمر الصرف</button>
-        <div id="waStatus" style="text-align:center;font-size:12px;color:#666;margin-top:6px"></div>
-      </div>
-    </div>
-
-    <div id="pageStock" class="card">
-      <h3 id="stockTitle">📦 جدول المخزون</h3>
-      <input id="stockSearch" placeholder="🔍 بحث في الجدول..." oninput="render()" style="background:#fff">
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn2" onclick="filterStock('all')">الكل</button>
-        <button type="button" class="btn2" onclick="filterStock('low')">⚠️ ناقص / خلص</button>
-        <button type="button" class="btn2" onclick="filterStock('ok')">✅ متوفر</button>
-      </div>
-      <div id="stockSummary" style="background:#F8FAFC;padding:9px;border-radius:10px;margin-top:8px;font-size:13px;text-align:center"></div>
-      <div class="tableWrap" style="margin-top:8px">
-        <table>
-          <thead><tr><th>🍯 الصنف</th><th>📦 الكمية</th><th>💰 السعر</th><th>📝 ملاحظات</th><th>⚙️ إجراء</th></tr></thead>
-          <tbody id="stockTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="pendCard" class="card">
-      <h3 id="pendTitle">⏳ أوامر صرف - خصم تلقائي ✅</h3>
-      <div id="pendList">لا توجد أوامر</div>
-    </div>
-
-  </div>
+<div id="loginPage">
+<div class="card" style="text-align:center">
+<h2>🍯 القليصي للعسل</h2>
+<p>نظام المخازن والمبيعات - قاعدة بيانات سحابية ☁️ - دخول آمن 🔒</p>
+<select id="loginWho" onchange="pickRole()"><option value="warehouse">📦 المخازن</option><option value="sales">🛒 المبيعات</option><option value="admin">👑 المدير</option></select>
+<input id="loginPhone" placeholder="اسم المستخدم - اكتبه يدوياً" autocomplete="off">
+<div class="passWrap"><input id="loginPass" type="password" placeholder="كلمة المرور - اكتبها يدوياً" autocomplete="new-password"><button type="button" onclick="togglePass()">👁️ إظهار</button></div>
+<button type="button" class="btn o" onclick="doLogin()">دخول ›</button>
+<button type="button" class="btn2" style="margin-top:8px" onclick="openForgot()">🔑 نسيت كلمة المرور؟</button>
+<button type="button" class="btn2" style="margin-top:6px;background:#FFFBEB" onclick="fixPasswords()">🔧 إصلاح كلمات المرور</button>
+<div id="loginMsg" style="font-size:13px;color:#C81E1E"></div>
 </div>
-
+<div id="forgotBox" class="card hidden" style="border:2px solid #C9A227;background:#FFFBEB">
+<h3>🔑 إعادة تعيين كلمة المرور</h3>
+<label>اختر الحساب</label><select id="forgotRole"><option value="warehouse">📦 المخازن</option><option value="sales">🛒 المبيعات</option><option value="admin">👑 المدير</option></select>
+<label>اسم المستخدم</label><input id="forgotPhone" placeholder="اكتب اسم المستخدم" autocomplete="off">
+<label>مفتاح الأمان</label><input id="forgotKey" type="password" placeholder="اكتب مفتاح الأمان" autocomplete="new-password">
+<label>كلمة المرور الجديدة</label><input id="forgotNew" type="password" placeholder="كلمة جديدة - 6 أحرف على الأقل" autocomplete="new-password">
+<label>تأكيد كلمة المرور</label><input id="forgotNew2" type="password" placeholder="اكتبها مرة ثانية" autocomplete="new-password">
+<button type="button" class="btn gold" onclick="doResetPass()">✅ حفظ كلمة المرور الجديدة</button>
+<button type="button" class="btn2" style="margin-top:6px" onclick="closeForgot()">✕ إلغاء</button>
+<div id="forgotMsg" style="text-align:center;font-size:13px;margin-top:6px"></div>
+</div>
+</div>
+<div id="mainPage" class="hidden">
+<div class="card" style="text-align:center"><span id="roleBadge" class="badge w"></span><div id="roleBanner" style="font-weight:900;margin-top:6px"></div><small id="roleDesc" style="color:#666"></small><div id="liveBar" style="font-size:12px;color:#166534;margin-top:6px"></div></div>
+<div id="adminPanel" class="card hidden">
+<h3>👑 لوحة المدير - مزامنة سحابية ☁️ <span class="liveDot"></span> مباشر</h3>
+<div id="newInvAlert" class="hidden" style="background:#FEF3C7;border:2px solid #C9A227;padding:10px;border-radius:10px;text-align:center;font-weight:900">🔔 وصلت فاتورة جديدة!</div>
+<div class="stat"><div><small>إجمالي المخزون</small><b id="stStock">0</b><small>كيلو</small></div><div><small>أوامر بانتظار الصرف</small><b id="stPend">0</b><small>أمر</small></div><div><small>عدد فواتير البيع</small><b id="stInvCount">0</b><small>فاتورة</small></div><div><small>إجمالي المبيعات</small><b id="stSalesTotal">0</b><small>ر.ي</small></div><div><small>مبيعات اليوم</small><b id="stToday">0</b><small>ر.ي</small></div><div><small>فواتير اليوم</small><b id="stTodayCount">0</b><small>فاتورة</small></div></div>
+<div class="card" style="background:#EFF6FF;border:2px solid #0F172A">
+<h3>⚙️ إعدادات النظام - المدير فقط - تحفظ في السحابة ☁️</h3>
+<div style="background:#fff;padding:10px;border-radius:10px;margin-bottom:8px"><h4 style="margin:0 0 6px">🍯 إضافة صنف جديد</h4><input id="newProdName" placeholder="مثال: سدر عصيمي"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div><label style="font-size:12px;font-weight:900">سعر الدبة الأولي</label><input id="newProdDabba" type="number" placeholder="0"></div><div><label style="font-size:12px;font-weight:900">سعر الكيلو الأولي</label><input id="newProdKilo" type="number" placeholder="0"></div></div><button type="button" class="btn g" onclick="addProduct()">➕ إضافة الصنف ✅</button><div id="prodListAdmin" style="font-size:13px;margin-top:8px"></div></div>
+<div style="background:#fff;padding:10px;border-radius:10px;margin-bottom:8px"><h4 style="margin:0 0 6px">💳 إضافة طريقة دفع جديدة</h4><input id="newPayName" placeholder="مثال: حوالة"><button type="button" class="btn gold" onclick="addPayment()">➕ إضافة طريقة الدفع ✅</button><div id="payListAdmin" style="font-size:13px;margin-top:8px"></div></div>
+<div style="background:#fff;padding:10px;border-radius:10px"><h4 style="margin:0 0 6px">⚖️ كم تحتوي الدبة كيلو؟</h4><p style="font-size:12px;color:#666;margin:0">الحالي: <b id="dabbaNow">7 كيلو</b></p><label>الدبة = كم كيلو؟</label><input id="dabbaKgInput" type="number" step="0.25" min="0.25" placeholder="7"><div style="display:flex;gap:6px"><button type="button" class="btn2" onclick="setDabbaKg(5)">5 كيلو</button><button type="button" class="btn2" onclick="setDabbaKg(7)">7 كيلو</button><button type="button" class="btn2" onclick="setDabbaKg(10)">10 كيلو</button></div><button type="button" class="btn" onclick="saveDabbaKg()">💾 حفظ وزن الدبة ✅</button><div id="dabbaMsg" style="font-size:12px;text-align:center;margin-top:6px"></div></div>
+</div>
+<div class="card" style="background:#FFFBEB;border:2px solid #C9A227"><h3>🔑 تغيير كلمة المرور - المدير فقط</h3><select id="adminPassRole"><option value="warehouse">📦 المخازن</option><option value="sales">🛒 المبيعات - موحدة مع المدير</option><option value="admin">👑 المدير - موحدة مع المبيعات</option></select><input id="adminPassNew" type="password" placeholder="كلمة جديدة - 6 أحرف على الأقل" autocomplete="new-password"><input id="adminPassNew2" type="password" placeholder="اكتبها مرة ثانية" autocomplete="new-password"><button type="button" class="btn gold" onclick="adminChangePass()">✅ حفظ كلمة المرور الجديدة</button><div id="adminPassMsg" style="text-align:center;font-size:12px;margin-top:6px"></div></div>
+<div class="card" style="background:#FEF2F2;border:2px solid #C81E1E"><h3>🔴 تصفير النظام - المدير فقط</h3><div id="resetPreview" style="background:#fff;padding:9px;border-radius:10px;font-size:13px"></div><button type="button" class="btn o" onclick="resetSystem()">🔴 تصفير النظام - الكميات والفواتير فقط ✅</button></div>
+<div class="card" style="background:#FFFBEB;border:2px solid #C9A227"><h3>🧾 فواتير البيع - مزامنة سحابية ☁️</h3><div style="display:flex;gap:6px"><input id="invSearch" placeholder="🔍 بحث - اسم الزبون / رقم الفاتورة..." oninput="renderInvoices()" style="flex:1"><select id="invPayFilter" onchange="renderInvoices()" style="width:130px"></select></div><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="btn2" onclick="filterInv('all')">الكل</button><button type="button" class="btn2" onclick="filterInv('today')">📅 اليوم</button><button type="button" class="btn2" onclick="filterInv('pending')">⏳ بانتظار الإرسال</button><button type="button" class="btn2" onclick="filterInv('sent')">✅ مرسلة</button><button type="button" class="btn2" onclick="copyInvoices()">📋 نسخ التقرير</button></div><div id="invSummary" style="background:#fff;padding:9px;border-radius:10px;margin-top:8px;font-size:13px;text-align:center"></div><div class="tableWrap" style="margin-top:8px"><table><thead><tr><th>🧾 فاتورة</th><th>👤 الزبون / الدفع</th><th>🍯 الأصناف</th><th>💰 الإجمالي</th><th>📊 الحالة</th><th>⚙️</th></tr></thead><tbody id="invTableBody"></tbody></table></div><div id="invDetail" class="hidden" style="background:#fff;padding:10px;border-radius:10px;margin-top:8px;font-size:13px;white-space:pre-wrap"></div></div>
+<button type="button" class="btn" style="margin-top:8px" onclick="showAdminReport()">📊 عرض تقرير الإشراف</button><div id="adminReport" class="hidden" style="background:#F8FAFC;padding:10px;border-radius:10px;margin-top:8px;font-size:13px"></div>
+<div class="card" style="background:#F0FDF4;border:2px solid #25D366"><h3>📱 إعدادات أرقام الواتساب - المدير فقط</h3><p style="font-size:12px;color:#666">الأرقام مخفية - اكتب الرقم الجديد للتغيير فقط</p><label>📩 رقم استقبال أوامر الصرف</label><input id="waOrder" type="password" placeholder="••••••••• - مخفي" autocomplete="new-password"><label>📩 رقم استقبال طلبات التوريد</label><input id="waReq" type="password" placeholder="••••••••• - مخفي" autocomplete="new-password"><label>📦 رقم واتساب المخازن</label><input id="waWarehouse" type="password" placeholder="••••••••• - مخفي" autocomplete="new-password"><label>🛒 رقم واتساب المبيعات</label><input id="waSales" type="password" placeholder="••••••••• - مخفي" autocomplete="new-password"><label>👑 رقم واتساب المدير</label><input id="waAdmin" type="password" placeholder="••••••••• - مخفي" autocomplete="new-password"><div id="waPreview" style="background:#fff;padding:10px;border-radius:10px;font-size:13px;margin-top:6px"></div><button type="button" class="btn g" onclick="saveWaSettings()">💾 حفظ أرقام الواتساب ✅</button><button type="button" class="btn2" style="margin-top:6px" onclick="resetWaSettings()">↩️ استعادة الأرقام الافتراضية</button></div>
+<div class="card" style="margin-top:10px"><h4>📩 طلبات التوريد من المخازن</h4><div id="reqList">لا توجد طلبات</div></div>
+</div>
+<div id="warehousePanel" class="card hidden"><h3>📦 لوحة المخازن</h3><p style="font-size:12px;color:#0E7A3D;text-align:center;font-weight:900">✅ الخصم تلقائي عند إرسال أمر الصرف - مزامنة سحابية ☁️</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="btn g" onclick="openSec('supply')">📥 توريد جديد</button><button type="button" class="btn gold" onclick="openSec('reqSupply')">📩 طلب توريد مخزني</button></div></div>
+<div id="salesPanel" class="card hidden"><h3>🛒 لوحة المبيعات</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="btn gold" onclick="openSec('inv')">🧾 فاتورة جديدة</button><button type="button" class="btn gold" onclick="openSec('prices')">💰 تعديل الأسعار - يدوي</button></div><div style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px"><button type="button" class="btn2" onclick="openSec('mySales')">📊 فواتيري المرحلة للمدير</button></div><p style="font-size:12px;color:#666;text-align:center">⚡ الإرسال يخصم من المخزون تلقائياً عند الكل - الدبة = <b class="dabbaLabel">7 كيلو</b></p></div>
+<div id="secMySales" class="card hidden"><h3>📊 فواتيري المرحلة للمدير</h3><div id="mySalesSummary" style="background:#FFFBEB;padding:9px;border-radius:10px;text-align:center;font-weight:900"></div><div id="mySalesList"></div><button type="button" class="btn2" style="margin-top:6px" onclick="closeSec()">✕ إغلاق</button></div>
+<div id="secReqSupply" class="card hidden"><h3>📩 طلب توريد مخزني - المخازن فقط</h3><select id="reqProd" onchange="updateReqInfo()"></select><div id="reqInfo" style="background:#F8FAFC;padding:9px;border-radius:10px;font-size:13px"></div><label>الكمية - عدد الدبب (الدبة = <span class="dabbaLabel">7 كيلو</span>)</label><input id="reqDabba" type="number" value="2" oninput="syncReqFromDabba()"><label>الكيلو المطلوب</label><input id="reqKg" type="number" value="14" oninput="syncReqFromKg()"><div style="display:flex;gap:6px"><button type="button" class="btn2" onclick="addReqDabba(1)">+1 دبة</button><button type="button" class="btn2" onclick="addReqDabba(5)">+5 دبب</button><button type="button" class="btn2" onclick="addReqDabba(10)">+10 دبب</button></div><label>درجة الأهمية</label><select id="reqUrgent"><option>🟢 عادي - عند توفره</option><option>🟡 مستعجل - خلال يومين</option><option>🔴 عاجل جداً - المخزون خلص</option></select><label>ملاحظة</label><textarea id="reqNote" rows="2" placeholder="مثال: المخزون قرب يخلص"></textarea><div id="reqPreview" style="background:#FFFBEB;padding:10px;border-radius:10px;font-size:12px;white-space:pre-wrap"></div><button type="button" class="btn o" id="btnSendReq" onclick="sendReqSupply()" style="background:#25D366;color:#fff;font-size:16px">📩 إرسال طلب توريد - واتساب ✅</button><a id="reqWaLink" class="waBtn" href="#" target="_blank">💬 فتح واتساب مباشرة</a><button type="button" class="btn2" onclick="copyReqSupply()">📋 نسخ طلب التوريد</button><button type="button" class="btn2" style="margin-top:6px" onclick="closeSec()">✕ إغلاق</button><div id="reqStatus" style="text-align:center;font-size:12px;color:#666;margin-top:6px"></div></div>
+<div id="secPrices" class="card hidden"><h3>💰 تعديل الأسعار - المبيعات فقط - يدوي 100% ✍️</h3><div class="manualTag">✍️ الأسعار يدوية - اكتب السعر اللي تبيه - النظام ما يحسب شي تلقائي</div><select id="prProd" onchange="loadPrices()"></select><div class="priceGrid"><div><label>📦 سعر الدبة (<span class="dabbaLabel">7 كيلو</span>)</label><input id="prDabba" type="number" placeholder="مثال: 70000"></div><div><label>⚖️ سعر الكيلو</label><input id="prKilo" type="number" placeholder="مثال: 10000"></div><div><label>½ سعر النصف كيلو</label><input id="prHalf" type="number" placeholder="مثال: 5000"></div><div><label>¼ سعر الربع كيلو</label><input id="prQuarter" type="number" placeholder="مثال: 2500"></div></div><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="btn2" onclick="autoPrices()">✨ احسب الباقي من سعر الكيلو - اختياري</button><button type="button" class="btn2" onclick="autoFromDabba()">✨ احسب الباقي من سعر الدبة - اختياري</button></div><div id="prPreview" style="background:#FFFBEB;padding:10px;border-radius:10px;text-align:center;font-weight:900;margin-top:6px"></div><button type="button" class="btn gold" onclick="savePrices()">💾 حفظ الأسعار اللي كتبتها ✅</button><button type="button" class="btn2" style="margin-top:6px" onclick="closeSec()">✕ إغلاق</button></div>
+<div id="secSupply" class="card hidden"><h3>📥 توريد - المخازن فقط</h3><select id="sProd" onchange="updateSupplyInfo()"></select><div id="sInfo" style="background:#F8FAFC;padding:9px;border-radius:10px;font-size:13px"></div><label>عدد الدبب (الدبة = <span class="dabbaLabel">7 كيلو</span>)</label><input id="sDabba" type="number" value="1" oninput="syncSupplyFromDabba()"><label>الكيلو</label><input id="sKg" type="number" value="7" oninput="syncSupplyFromKg()"><div style="display:flex;gap:6px"><button type="button" class="btn2" onclick="addDabba(1)">+1 دبة</button><button type="button" class="btn2" onclick="addDabba(5)">+5 دبب</button><button type="button" class="btn2" onclick="addDabba(10)">+10 دبب</button></div><div id="sCalc" style="background:#F0FDF4;padding:10px;border-radius:10px;text-align:center;font-weight:900;margin-top:6px"></div><button type="button" class="btn g" onclick="doSupply()">📥 تنفيذ التوريد ✅</button><button type="button" class="btn" style="margin-top:6px" onclick="saveAllBtn()">💾 حفظ سحابي ☁️</button><button type="button" class="btn2" style="margin-top:6px" onclick="closeSec()">✕ إغلاق</button></div>
+<div id="secInv" class="card hidden"><h3>🧾 فاتورة - المبيعات فقط - أسعار يدوية ✍️</h3><div class="manualTag">✍️ سعر الوحدة يدوي - اكتب السعر اللي اتفقت عليه - النظام ما يغيره تلقائي</div><input id="cName" placeholder="اسم الزبون"><input id="cPhone" placeholder="جوال الزبون"><select id="cPay"></select><select id="iProd" onchange="onProdChange()"></select><div id="prodPricesInfo" style="background:#F8FAFC;padding:9px;border-radius:10px;font-size:12px"></div><div style="display:flex;gap:6px"><button type="button" class="btn2" onclick="useSavedPrice()">📋 استخدم السعر المحفوظ</button><button type="button" class="btn2" onclick="clearManualPrice()">🧹 امسح السعر واكتب جديد</button></div><label style="font-weight:900">🍯 اختر وحدة البيع:</label><div class="unitBox"><button type="button" id="uDabba" class="unitBtn" onclick="setUnit('dabba')">📦 دبة<br><small id="upDabba">-</small></button><button type="button" id="uKilo" class="unitBtn on" onclick="setUnit('kilo')">⚖️ كيلو<br><small id="upKilo">-</small></button><button type="button" id="uHalf" class="unitBtn" onclick="setUnit('half')">½ نصف كيلو<br><small id="upHalf">-</small></button><button type="button" id="uQuarter" class="unitBtn" onclick="setUnit('quarter')">¼ ربع كيلو<br><small id="upQuarter">-</small></button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div><label>العدد</label><input id="iCount" type="number" value="1" min="1" oninput="calcSale()"></div><div><label>الكيلو المحسوب</label><input id="iQty" type="number" value="1" step="0.25" readonly style="background:#F8FAFC;font-weight:900"></div></div><div id="saleCalc" style="background:#FFFBEB;padding:10px;border-radius:10px;text-align:center;font-weight:900">1 × كيلو = 1 كيلو</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div><label>سعر الوحدة - اكتبه يدوياً ✍️</label><input id="iUnitPrice" type="number" placeholder="اكتب سعر الوحدة هنا" oninput="calcFromUnit()"></div><div><label>سعر الكيلو - للعرض فقط</label><input id="iPrice" type="number" placeholder="للعرض فقط" readonly style="background:#F8FAFC"></div></div><div id="saleTotalPreview" style="background:#F0FDF4;padding:10px;border-radius:10px;text-align:center;font-weight:900">إجمالي السطر: 0 ر.ي</div><button type="button" class="btn g" onclick="addLine()">➕ إضافة للفاتورة - بالسعر اللي كتبته</button><div id="iLines"></div><div id="iTotal" style="background:#FFFBEB;padding:10px;text-align:center;font-weight:900">الإجمالي: 0</div><button type="button" class="btn gold" onclick="preview()">👁️ معاينة الفاتورة - ترحيل للمدير - بدون خصم</button><button type="button" class="btn" style="margin-top:6px" onclick="saveAllBtn()">💾 حفظ سحابي ☁️</button><div id="invBox" class="hidden" style="margin-top:10px"><div class="inv"><div class="invTop"><div><h2 style="margin:0">القليصي <span style="color:#F5D67B">للعسل</span></h2><small>القليصي للعسل 🍯</small></div><div style="background:#C9A227;color:#111;border-radius:8px;padding:8px;text-align:center"><small>فاتورة</small><br><b id="invNo"></b></div></div><div style="padding:10px"><b>الزبون:</b> <span id="invCust"></span> • <span id="invPhone"></span><br><b>الدفع:</b> <span id="invPay"></span><div id="invItems" style="margin-top:8px"></div><div style="display:flex;justify-content:space-between;font-weight:900;font-size:17px;border-top:2px solid #0F172A;margin-top:8px;padding-top:8px"><span>الإجمالي</span><span id="invTotal" style="color:#0E7A3D"></span></div><div style="text-align:center;font-size:12px;margin-top:8px">شكراً لثقتكم بالقليصي للعسل 🍯<br>ختم: القليصي للعسل - ختم معتمد ✓</div></div></div><pre id="orderTxt" style="white-space:pre-wrap;background:#FFFBEB;border:1px solid #C9A227;border-radius:10px;padding:9px;font-size:12px"></pre><div id="autoTransferMsg" style="background:#E0F2FE;padding:9px;border-radius:10px;text-align:center;font-size:13px;font-weight:900">⚡ تم الترحيل التلقائي للمدير ✅</div><button type="button" class="btn o" id="btnSendOrder" onclick="sendOrder()" style="background:#25D366;color:#fff;font-size:16px">📩 إرسال أمر صرف - خصم تلقائي + واتساب ✅</button><a id="waDirectLink" class="waBtn" href="#" target="_blank">💬 فتح واتساب المخازن مباشرة</a><button type="button" class="btn2" onclick="copyOrder()">📋 نسخ أمر الصرف</button><div id="waStatus" style="text-align:center;font-size:12px;color:#666;margin-top:6px"></div></div></div>
+<div id="pageStock" class="card"><h3 id="stockTitle">📦 جدول المخزون</h3><input id="stockSearch" placeholder="🔍 بحث في الجدول..." oninput="render()" style="background:#fff"><div style="display:flex;gap:6px"><button type="button" class="btn2" onclick="filterStock('all')">الكل</button><button type="button" class="btn2" onclick="filterStock('low')">⚠️ ناقص / خلص</button><button type="button" class="btn2" onclick="filterStock('ok')">✅ متوفر</button></div><div id="stockSummary" style="background:#F8FAFC;padding:9px;border-radius:10px;margin-top:8px;font-size:13px;text-align:center"></div><div class="tableWrap" style="margin-top:8px"><table><thead><tr><th>🍯 الصنف</th><th>📦 الكمية</th><th>💰 السعر</th><th>📝 ملاحظات</th><th>⚙️ إجراء</th></tr></thead><tbody id="stockTableBody"></tbody></table></div></div>
+<div id="pendCard" class="card"><h3 id="pendTitle">⏳ أوامر صرف - خصم تلقائي ✅</h3><div id="pendList">لا توجد أوامر</div></div>
+</div>
+</div>
 <script>
+var firebaseConfig = { apiKey: "AIzaSyBfteiUbMGasmqp_2PtxJlqj63YvXaBCZw", authDomain: "qalisi-honey.firebaseapp.com", projectId: "qalisi-honey", storageBucket: "qalisi-honey.firebasestorage.app", messagingSenderId: "347041001583", appId: "1:347041001583:web:cafdbb6af6ee865ec69d9a", measurementId: "G-7SD64JKWCL" };
+var db = null, cloudDoc = null, cloudReady = false, lastCloudJson = '', cloudTimer = null;
+try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); db = firebase.firestore(); cloudDoc = db.collection('qalisi').doc('main'); cloudReady = true; }catch(e){}
 var BRAND = 'القليصي للعسل';
-// إعدادات النظام - المدير فقط
 var DEFAULT_SETTINGS = { dabbaKg: 7, payments: ['كاش','الكريمي','أم فلوس','ون كاش','دين - آجل'] };
 var SETTINGS = JSON.parse(localStorage.getItem('QALISI_SETTINGS') || 'null') || JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-if(!SETTINGS.dabbaKg) SETTINGS.dabbaKg = 7;
-if(!SETTINGS.payments || !SETTINGS.payments.length) SETTINGS.payments = DEFAULT_SETTINGS.payments.slice();
+if(!SETTINGS.dabbaKg) SETTINGS.dabbaKg = 7; if(!SETTINGS.payments || !SETTINGS.payments.length) SETTINGS.payments = DEFAULT_SETTINGS.payments.slice();
 function DABBA(){ return parseFloat(SETTINGS.dabbaKg) || 7; }
 var DEFAULT_WA = { order:'770001425', req:'770001425', warehouse:'770001425', sales:'773629148', admin:'770001425' };
 var WA = JSON.parse(localStorage.getItem('QALISI_WA') || 'null') || JSON.parse(JSON.stringify(DEFAULT_WA));
-if(WA.warehouse === '770001435'){ WA.warehouse = '770001425'; }
 var DEFAULT_PASS = { warehouse:'1425000', sales:'hashem142500', admin:'hashem142500' };
 var PASS = JSON.parse(localStorage.getItem('QALISI_PASS') || 'null') || JSON.parse(JSON.stringify(DEFAULT_PASS));
 var RESET_KEY = 'تصفير';
 var LEGACY_PASS = { warehouse:['hashem1425000','1425000'], sales:['hamood629148','hashem142500'], admin:['hashem142500','hamood629148'] };
-var LEGACY_WA_WAREHOUSE = ['770001435','770001425'];
 function cleanNum(n){ return String(n||'').replace(/[^0-9]/g,'').replace(/^0+/,''); }
 function waFull(n){ var c = cleanNum(n); if(c.startsWith('967')) return c; return '967'+c; }
 function passOk(role, pw){ pw = String(pw||'').trim(); if(pw === PASS[role]) return true; if(LEGACY_PASS[role] && LEGACY_PASS[role].indexOf(pw)!==-1) return true; return false; }
-function phoneOk(role, ph){ ph = String(ph||'').trim(); if(role=='warehouse'){ if(ph === WA.warehouse) return true; if(LEGACY_WA_WAREHOUSE.indexOf(ph)!==-1) return true; return false; } var expected = role=='sales' ? WA.sales : WA.admin; return ph === expected; }
+function phoneOk(role, ph){ ph = String(ph||'').trim(); if(role=='warehouse'){ if(ph === WA.warehouse || ph=='770001435') return true; return false; } var expected = role=='sales' ? WA.sales : WA.admin; return ph === expected; }
 var P = JSON.parse(localStorage.getItem('QALISI') || 'null') || ['سدر ملكي دوعني','سمره ملكي دوعني','سمره ملكي أبيني','مرية مراعي','فرز سدر (تابعة)','صال'].map(function(n,i){ return {id:i, name:n, qty:0, sell:0, pDabba:0, pKilo:0, pHalf:0, pQuarter:0, note:''} });
 P.forEach(function(p){ if(p.pDabba==null) p.pDabba = (p.sell||0)*DABBA(); if(p.pKilo==null) p.pKilo = p.sell||0; if(p.pHalf==null) p.pHalf = Math.round((p.sell||0)/2); if(p.pQuarter==null) p.pQuarter = Math.round((p.sell||0)/4); if(p.note==null) p.note=''; });
 var pend = JSON.parse(localStorage.getItem('QALISI_P') || '[]');
 var reqs = JSON.parse(localStorage.getItem('QALISI_REQ') || '[]');
 var invoices = JSON.parse(localStorage.getItem('QALISI_INV') || '[]');
 var lines = [], cur = null, role = null, last = null, invNo = '';
-var saleUnit = 'kilo';
-var stockFilter = 'all';
-var invFilter = 'all';
-var lastSeenInv = parseInt(localStorage.getItem('QALISI_LAST_SEEN')||'0');
+var saleUnit = 'kilo'; var stockFilter = 'all'; var invFilter = 'all'; var lastSeenInv = parseInt(localStorage.getItem('QALISI_LAST_SEEN')||'0');
 function $(i){ return document.getElementById(i); }
-function save(){
-  localStorage.setItem('QALISI', JSON.stringify(P));
-  localStorage.setItem('QALISI_P', JSON.stringify(pend));
-  localStorage.setItem('QALISI_REQ', JSON.stringify(reqs));
-  localStorage.setItem('QALISI_WA', JSON.stringify(WA));
-  localStorage.setItem('QALISI_INV', JSON.stringify(invoices));
-  localStorage.setItem('QALISI_LAST_SEEN', String(lastSeenInv));
-  localStorage.setItem('QALISI_PASS', JSON.stringify(PASS));
-  localStorage.setItem('QALISI_SETTINGS', JSON.stringify(SETTINGS));
-}
-function reloadData(){
-  try{
-    var nP = JSON.parse(localStorage.getItem('QALISI')||'null'); if(nP) P=nP;
-    var nPend = JSON.parse(localStorage.getItem('QALISI_P')||'[]'); pend=nPend;
-    var nInv = JSON.parse(localStorage.getItem('QALISI_INV')||'[]'); invoices=nInv;
-    var nReq = JSON.parse(localStorage.getItem('QALISI_REQ')||'[]'); reqs=nReq;
-    var nPass = JSON.parse(localStorage.getItem('QALISI_PASS')||'null'); if(nPass) PASS=nPass;
-    var nSet = JSON.parse(localStorage.getItem('QALISI_SETTINGS')||'null'); if(nSet){ SETTINGS=nSet; if(!SETTINGS.dabbaKg) SETTINGS.dabbaKg=7; if(!SETTINGS.payments) SETTINGS.payments=DEFAULT_SETTINGS.payments.slice(); }
-  }catch(e){}
-}
-// ===== إعدادات النظام - إضافة صنف / طريقة دفع / وزن الدبة =====
-function renderSettings(){
-  if($('dabbaNow')) $('dabbaNow').textContent = DABBA()+' كيلو';
-  if($('dabbaKgInput')) $('dabbaKgInput').value = DABBA();
-  document.querySelectorAll('.dabbaLabel').forEach(function(el){ el.textContent = DABBA()+' كيلو'; });
-  if($('prodListAdmin')){
-    $('prodListAdmin').innerHTML = 'الأصناف الحالية ('+P.length+'): '+P.map(function(p,i){ return '🍯 '+p.name+' <button type="button" class="btnSmall" style="background:#FEE2E2" onclick="deleteProduct('+i+')">🗑️ حذف</button>'; }).join(' • ');
-  }
-  if($('payListAdmin')){
-    $('payListAdmin').innerHTML = 'طرق الدفع الحالية: '+SETTINGS.payments.map(function(pay,i){ return '💳 '+pay+' <button type="button" class="btnSmall" style="background:#FEE2E2" onclick="deletePayment('+i+')">🗑️ حذف</button>'; }).join(' • ');
-  }
-  refreshPaymentSelects();
-}
-function refreshPaymentSelects(){
-  var cPay = $('cPay'); if(cPay){ var curVal = cPay.value; cPay.innerHTML = SETTINGS.payments.map(function(p){ return '<option>'+p+'</option>'; }).join(''); if(curVal && SETTINGS.payments.indexOf(curVal)!==-1) cPay.value = curVal; }
-  var f = $('invPayFilter'); if(f){ var fv = f.value||'all'; f.innerHTML = '<option value="all">كل طرق الدفع</option>' + SETTINGS.payments.map(function(p){ return '<option>'+p+'</option>'; }).join(''); if(SETTINGS.payments.indexOf(fv)!==-1 || fv=='all') f.value = fv; }
-}
-function addProduct(){
-  if(role!=='admin'){ alert('🔒 الإعدادات على المدير فقط'); return; }
-  var name = ($('newProdName').value||'').trim();
-  if(!name){ alert('اكتب اسم الصنف أولاً'); return; }
-  if(P.some(function(p){ return p.name===name; })){ alert('الصنف موجود أصلاً'); return; }
-  var d = parseFloat($('newProdDabba').value)||0;
-  var k = parseFloat($('newProdKilo').value)||0;
-  if(!k && d) k = Math.round(d / DABBA());
-  if(!d && k) d = k * DABBA();
-  var nid = P.length ? Math.max.apply(null, P.map(function(p){ return p.id; }))+1 : 0;
-  P.push({id:nid, name:name, qty:0, sell:k, pDabba:d, pKilo:k, pHalf:Math.round(k/2), pQuarter:Math.round(k/4), note:''});
-  $('newProdName').value=''; $('newProdDabba').value=''; $('newProdKilo').value='';
-  save(); fill(); render(); renderSettings();
-  alert('✅ تمت إضافة الصنف - '+name+'\nظهر الآن في المخزون والفاتورة والتوريد');
-}
-function deleteProduct(i){
-  if(role!=='admin'){ alert('🔒 على المدير فقط'); return; }
-  if(!confirm('حذف الصنف: '+P[i].name+' ؟\nلو فيه كمية بيروح معه')) return;
-  P.splice(i,1); save(); fill(); render(); renderSettings();
-  alert('✅ تم حذف الصنف');
-}
-function addPayment(){
-  if(role!=='admin'){ alert('🔒 الإعدادات على المدير فقط'); return; }
-  var name = ($('newPayName').value||'').trim();
-  if(!name){ alert('اكتب طريقة الدفع أولاً'); return; }
-  if(SETTINGS.payments.indexOf(name)!==-1){ alert('طريقة الدفع موجودة أصلاً'); return; }
-  SETTINGS.payments.push(name);
-  $('newPayName').value='';
-  save(); renderSettings();
-  alert('✅ تمت إضافة طريقة الدفع - '+name+'\nظهرت الآن في الفاتورة وفلتر المدير');
-}
-function deletePayment(i){
-  if(role!=='admin'){ alert('🔒 على المدير فقط'); return; }
-  if(SETTINGS.payments.length<=1){ alert('لازم تبقى طريقة دفع واحدة على الأقل'); return; }
-  if(!confirm('حذف طريقة الدفع: '+SETTINGS.payments[i]+' ؟')) return;
-  SETTINGS.payments.splice(i,1); save(); renderSettings();
-  alert('✅ تم حذف طريقة الدفع');
-}
+function setCloudStatus(t, ok){ var el = $('cloudStatus'); if(!el) return; el.textContent = t; el.style.color = ok ? '#166534' : '#92400E'; }
+function buildCloudData(){ return { P:P, pend:pend, reqs:reqs, invoices:invoices, WA:WA, PASS:PASS, SETTINGS:SETTINGS, lastSeenInv:lastSeenInv, updatedAt: Date.now() }; }
+function saveLocal(){ localStorage.setItem('QALISI', JSON.stringify(P)); localStorage.setItem('QALISI_P', JSON.stringify(pend)); localStorage.setItem('QALISI_REQ', JSON.stringify(reqs)); localStorage.setItem('QALISI_WA', JSON.stringify(WA)); localStorage.setItem('QALISI_INV', JSON.stringify(invoices)); localStorage.setItem('QALISI_LAST_SEEN', String(lastSeenInv)); localStorage.setItem('QALISI_PASS', JSON.stringify(PASS)); localStorage.setItem('QALISI_SETTINGS', JSON.stringify(SETTINGS)); }
+function save(){ saveLocal(); if(!cloudReady || !cloudDoc) return; clearTimeout(cloudTimer); cloudTimer = setTimeout(function(){ var data = buildCloudData(); lastCloudJson = JSON.stringify(data); setCloudStatus('☁️ جاري الحفظ في السحابة...', false); cloudDoc.set(data).then(function(){ setCloudStatus('☁️ متصل - محفوظ في قاعدة البيانات ✅', true); }).catch(function(e){ setCloudStatus('⚠️ تعذر الحفظ السحابي - محفوظ محلياً - تحقق من Rules', false); }); }, 400); }
+function applyCloudData(d){ if(!d) return; var j = JSON.stringify(d); if(j === lastCloudJson) return; try{ if(d.P) P = d.P; if(d.pend) pend = d.pend; if(d.reqs) reqs = d.reqs; if(d.invoices) invoices = d.invoices; if(d.WA) WA = d.WA; if(d.PASS) PASS = d.PASS; if(d.SETTINGS){ SETTINGS = d.SETTINGS; if(!SETTINGS.dabbaKg) SETTINGS.dabbaKg=7; if(!SETTINGS.payments) SETTINGS.payments=DEFAULT_SETTINGS.payments.slice(); } if(typeof d.lastSeenInv !== 'undefined') lastSeenInv = d.lastSeenInv; saveLocal(); if(role){ fill(); render(); renderPend(); renderInvoices(); renderReqs(); renderSettings(); updateAdminStats(); updateSupplyInfo(); updateReqInfo(); calcSale(); } else { fill(); render(); renderSettings(); } }catch(e){} }
+function startCloudSync(){ if(!cloudReady || !cloudDoc) { setCloudStatus('⚠️ بدون اتصال سحابي - يعمل محلياً فقط', false); return; } setCloudStatus('☁️ جاري الاتصال بقاعدة البيانات...', false); cloudDoc.onSnapshot(function(doc){ if(!doc.exists){ cloudDoc.set(buildCloudData()).then(function(){ setCloudStatus('☁️ متصل - قاعدة البيانات جاهزة ✅', true); }); return; } setCloudStatus('☁️ متصل - مزامنة لحظية ✅', true); applyCloudData(doc.data()); }, function(e){ setCloudStatus('⚠️ خطأ في الاتصال - تحقق من Rules - يعمل محلياً', false); }); }
+function renderSettings(){ if($('dabbaNow')) $('dabbaNow').textContent = DABBA()+' كيلو'; if($('dabbaKgInput')) $('dabbaKgInput').value = DABBA(); document.querySelectorAll('.dabbaLabel').forEach(function(el){ el.textContent = DABBA()+' كيلو'; }); if($('prodListAdmin')) $('prodListAdmin').innerHTML = 'الأصناف ('+P.length+'): '+P.map(function(p,i){ return '🍯 '+p.name+' <button type="button" class="btnSmall" style="background:#FEE2E2" onclick="deleteProduct('+i+')">🗑️ حذف</button>'; }).join(' • '); if($('payListAdmin')) $('payListAdmin').innerHTML = 'طرق الدفع: '+SETTINGS.payments.map(function(pay,i){ return '💳 '+pay+' <button type="button" class="btnSmall" style="background:#FEE2E2" onclick="deletePayment('+i+')">🗑️ حذف</button>'; }).join(' • '); refreshPaymentSelects(); }
+function refreshPaymentSelects(){ var cPay = $('cPay'); if(cPay){ var curVal = cPay.value; cPay.innerHTML = SETTINGS.payments.map(function(p){ return '<option>'+p+'</option>'; }).join(''); if(curVal && SETTINGS.payments.indexOf(curVal)!==-1) cPay.value = curVal; } var f = $('invPayFilter'); if(f){ var fv = f.value||'all'; f.innerHTML = '<option value="all">كل طرق الدفع</option>' + SETTINGS.payments.map(function(p){ return '<option>'+p+'</option>'; }).join(''); if(SETTINGS.payments.indexOf(fv)!==-1 || fv=='all') f.value = fv; } }
+function addProduct(){ if(role!=='admin'){ alert('🔒 على المدير فقط'); return; } var name = ($('newProdName').value||'').trim(); if(!name){ alert('اكتب اسم الصنف'); return; } if(P.some(function(p){ return p.name===name; })){ alert('الصنف موجود أصلاً'); return; } var d = parseFloat($('newProdDabba').value)||0; var k = parseFloat($('newProdKilo').value)||0; if(!k && d) k = Math.round(d / DABBA()); if(!d && k) d = k * DABBA(); var nid = P.length ? Math.max.apply(null, P.map(function(p){ return p.id; }))+1 : 0; P.push({id:nid, name:name, qty:0, sell:k, pDabba:d, pKilo:k, pHalf:Math.round(k/2), pQuarter:Math.round(k/4), note:''}); $('newProdName').value=''; $('newProdDabba').value=''; $('newProdKilo').value=''; save(); fill(); render(); renderSettings(); alert('✅ تمت إضافة الصنف - '+name+' - ووصل لكل الأجهزة ☁️'); }
+function deleteProduct(i){ if(role!=='admin'){ alert('🔒 على المدير فقط'); return; } if(!confirm('حذف الصنف: '+P[i].name+' ؟')) return; P.splice(i,1); save(); fill(); render(); renderSettings(); alert('✅ تم حذف الصنف'); }
+function addPayment(){ if(role!=='admin'){ alert('🔒 على المدير فقط'); return; } var name = ($('newPayName').value||'').trim(); if(!name){ alert('اكتب طريقة الدفع'); return; } if(SETTINGS.payments.indexOf(name)!==-1){ alert('موجودة أصلاً'); return; } SETTINGS.payments.push(name); $('newPayName').value=''; save(); renderSettings(); alert('✅ تمت إضافة طريقة الدفع - '+name); }
+function deletePayment(i){ if(role!=='admin'){ alert('🔒 على المدير فقط'); return; } if(SETTINGS.payments.length<=1){ alert('لازم تبقى طريقة واحدة'); return; } if(!confirm('حذف: '+SETTINGS.payments[i]+' ؟')) return; SETTINGS.payments.splice(i,1); save(); renderSettings(); alert('✅ تم حذف طريقة الدفع'); }
 function setDabbaKg(v){ $('dabbaKgInput').value = v; saveDabbaKg(); }
-function saveDabbaKg(){
-  if(role!=='admin'){ alert('🔒 الإعدادات على المدير فقط'); return; }
-  var v = parseFloat($('dabbaKgInput').value);
-  if(!v || v<=0){ alert('اكتب وزن الدبة - مثال: 7'); return; }
-  var old = DABBA();
-  if(!confirm('تغيير وزن الدبة؟\nمن: '+old+' كيلو\nإلى: '+v+' كيلو\n\nكل الحسابات الجديدة بتصير على '+v+' كيلو')) return;
-  SETTINGS.dabbaKg = v;
-  save(); renderSettings(); fill(); render(); updateSupplyInfo(); updateReqInfo(); calcSale();
-  $('dabbaMsg').textContent = '✅ تم الحفظ - الدبة الآن = '+v+' كيلو - كل الفواتير والتوريد القادم على الوزن الجديد';
-  alert('✅ تم حفظ وزن الدبة - '+v+' كيلو');
-}
-function saveAllBtn(){ save(); alert('✅ تم الحفظ - القليصي للعسل'); }
+function saveDabbaKg(){ if(role!=='admin'){ alert('🔒 على المدير فقط'); return; } var v = parseFloat($('dabbaKgInput').value); if(!v || v<=0){ alert('اكتب وزن الدبة'); return; } var old = DABBA(); if(!confirm('تغيير وزن الدبة؟\nمن: '+old+' كيلو\nإلى: '+v+' كيلو')) return; SETTINGS.dabbaKg = v; save(); renderSettings(); fill(); render(); updateSupplyInfo(); updateReqInfo(); calcSale(); $('dabbaMsg').textContent = '✅ تم الحفظ - الدبة = '+v+' كيلو'; alert('✅ تم حفظ وزن الدبة - '+v+' كيلو'); }
+function saveAllBtn(){ save(); alert('✅ تم الحفظ في قاعدة البيانات ☁️'); }
 function togglePass(){ var el = $('loginPass'); el.type = el.type=='password' ? 'text' : 'password'; }
 function logout(){ if(!confirm('متأكد تخرج؟')) return; cur = null; role = null; $('loginPass').value=''; $('loginPhone').value=''; closeForgot(); $('mainPage').classList.add('hidden'); $('loginPage').classList.remove('hidden'); $('whoNow').textContent=''; window.scrollTo(0,0); }
 function pickRole(){ $('loginPass').value=''; $('loginPass').type='password'; $('loginPhone').value=''; $('loginMsg').textContent=''; }
-function fixPasswords(){ if(!confirm('🔧 إصلاح كلمات المرور؟\n\nبيرجعها للافتراضي - بدون ما يغير المخزون ولا الأسعار ولا الفواتير')) return; PASS = JSON.parse(JSON.stringify(DEFAULT_PASS)); WA = JSON.parse(JSON.stringify(DEFAULT_WA)); save(); refreshWaLabels(); $('loginMsg').textContent='✅ تم الإصلاح - جرب الدخول الآن ببياناتك الافتراضية'; alert('✅ تم إصلاح كلمات المرور'); }
+function fixPasswords(){ if(!confirm('🔧 إصلاح كلمات المرور؟')) return; PASS = JSON.parse(JSON.stringify(DEFAULT_PASS)); WA = JSON.parse(JSON.stringify(DEFAULT_WA)); save(); refreshWaLabels(); $('loginMsg').textContent='✅ تم الإصلاح'; alert('✅ تم إصلاح كلمات المرور'); }
 function openForgot(){ $('forgotBox').classList.remove('hidden'); $('forgotRole').value=$('loginWho').value; $('forgotPhone').value=$('loginPhone').value||''; $('forgotKey').value=''; $('forgotNew').value=''; $('forgotNew2').value=''; $('forgotMsg').textContent=''; $('forgotBox').scrollIntoView({behavior:'smooth'}); }
 function closeForgot(){ $('forgotBox').classList.add('hidden'); $('forgotKey').value=''; $('forgotNew').value=''; $('forgotNew2').value=''; }
-function doResetPass(){
-  var r = $('forgotRole').value; var ph = $('forgotPhone').value.trim(); var key = $('forgotKey').value; var n1 = $('forgotNew').value; var n2 = $('forgotNew2').value;
-  if(!ph || !key || !n1 || !n2){ $('forgotMsg').textContent='❌ املأ كل الخانات'; return; }
-  if(!phoneOk(r, ph)){ $('forgotMsg').textContent='❌ اسم المستخدم غير مطابق'; return; }
-  if(key !== RESET_KEY){ $('forgotMsg').textContent='❌ مفتاح الأمان غير صحيح'; return; }
-  if(n1.length < 6){ $('forgotMsg').textContent='❌ لازم 6 أحرف على الأقل'; return; }
-  if(n1 !== n2){ $('forgotMsg').textContent='❌ كلمتا المرور غير متطابقتين'; return; }
-  if(!confirm('✅ تأكيد تغيير كلمة المرور؟')) return;
-  if(r=='warehouse'){ PASS.warehouse = n1; } else { PASS.sales = n1; PASS.admin = n1; }
-  save(); alert('✅ تم تغيير كلمة المرور'); closeForgot(); $('loginWho').value=r; $('loginPhone').value=ph; $('loginPass').value=''; $('loginPass').focus();
-}
-function adminChangePass(){
-  if(role!=='admin'){ alert('🔒 على المدير فقط'); return; }
-  var r = $('adminPassRole').value; var n1 = $('adminPassNew').value; var n2 = $('adminPassNew2').value;
-  if(!n1 || !n2){ $('adminPassMsg').textContent='❌ املأ كلمة المرور والتأكيد'; return; }
-  if(n1.length < 6){ $('adminPassMsg').textContent='❌ لازم 6 أحرف على الأقل'; return; }
-  if(n1 !== n2){ $('adminPassMsg').textContent='❌ كلمتا المرور غير متطابقتين'; return; }
-  if(r=='warehouse'){ if(!confirm('✅ تغيير كلمة مرور المخازن؟')) return; PASS.warehouse = n1; } else { if(!confirm('✅ تغيير كلمة مرور المبيعات والمدير معاً؟')) return; PASS.sales = n1; PASS.admin = n1; }
-  save(); $('adminPassNew').value=''; $('adminPassNew2').value=''; $('adminPassMsg').textContent='✅ تم التغيير'; alert('✅ تم تغيير كلمة المرور');
-}
-function refreshWaLabels(){
-  $('waOrder').value=''; $('waReq').value=''; $('waWarehouse').value=''; $('waSales').value=''; $('waAdmin').value='';
-  $('waPreview').innerHTML='🔒 الأرقام مخفية - محفوظة ومفعلة - اكتب رقم جديد للتغيير فقط';
-  $('btnSendReq').textContent='📩 إرسال طلب توريد - واتساب ✅';
-  $('reqWaLink').textContent='💬 فتح واتساب مباشرة'; $('reqWaLink').href='https://wa.me/'+waFull(WA.req);
-  $('btnSendOrder').textContent='📩 إرسال أمر صرف - خصم تلقائي من المخزون + واتساب ✅';
-  $('waDirectLink').textContent='💬 فتح واتساب المخازن مباشرة'; $('waDirectLink').href='https://wa.me/'+waFull(WA.order);
-}
-function saveWaSettings(){
-  if(role!=='admin'){ alert('🔒 على المدير فقط'); return; }
-  var o = cleanNum($('waOrder').value), rq = cleanNum($('waReq').value), w = cleanNum($('waWarehouse').value), s = cleanNum($('waSales').value), a = cleanNum($('waAdmin').value);
-  if(o) WA.order=o; if(rq) WA.req=rq; if(w) WA.warehouse=w; if(s) WA.sales=s; if(a) WA.admin=a;
-  save(); refreshWaLabels(); updateReqInfo(); alert('✅ تم حفظ أرقام الواتساب');
-}
+function doResetPass(){ var r = $('forgotRole').value; var ph = $('forgotPhone').value.trim(); var key = $('forgotKey').value; var n1 = $('forgotNew').value; var n2 = $('forgotNew2').value; if(!ph || !key || !n1 || !n2){ $('forgotMsg').textContent='❌ املأ كل الخانات'; return; } if(!phoneOk(r, ph)){ $('forgotMsg').textContent='❌ اسم المستخدم غير مطابق'; return; } if(key !== RESET_KEY){ $('forgotMsg').textContent='❌ مفتاح الأمان غير صحيح'; return; } if(n1.length < 6){ $('forgotMsg').textContent='❌ لازم 6 أحرف على الأقل'; return; } if(n1 !== n2){ $('forgotMsg').textContent='❌ كلمتا المرور غير متطابقتين'; return; } if(!confirm('✅ تأكيد تغيير كلمة المرور؟')) return; if(r=='warehouse'){ PASS.warehouse = n1; } else { PASS.sales = n1; PASS.admin = n1; } save(); alert('✅ تم تغيير كلمة المرور - ووصل لكل الأجهزة ☁️'); closeForgot(); $('loginWho').value=r; $('loginPhone').value=ph; $('loginPass').value=''; $('loginPass').focus(); }
+function adminChangePass(){ if(role!=='admin'){ alert('🔒 على المدير فقط'); return; } var r = $('adminPassRole').value; var n1 = $('adminPassNew').value; var n2 = $('adminPassNew2').value; if(!n1 || !n2){ $('adminPassMsg').textContent='❌ املأ كلمة المرور والتأكيد'; return; } if(n1.length < 6){ $('adminPassMsg').textContent='❌ لازم 6 أحرف على الأقل'; return; } if(n1 !== n2){ $('adminPassMsg').textContent='❌ كلمتا المرور غير متطابقتين'; return; } if(r=='warehouse'){ if(!confirm('✅ تغيير كلمة مرور المخازن؟')) return; PASS.warehouse = n1; } else { if(!confirm('✅ تغيير كلمة مرور المبيعات والمدير معاً؟')) return; PASS.sales = n1; PASS.admin = n1; } save(); $('adminPassNew').value=''; $('adminPassNew2').value=''; $('adminPassMsg').textContent='✅ تم التغيير'; alert('✅ تم تغيير كلمة المرور'); }
+function refreshWaLabels(){ $('waOrder').value=''; $('waReq').value=''; $('waWarehouse').value=''; $('waSales').value=''; $('waAdmin').value=''; $('waPreview').innerHTML='🔒 الأرقام مخفية - محفوظة ومفعلة'; $('btnSendReq').textContent='📩 إرسال طلب توريد - واتساب ✅'; $('reqWaLink').textContent='💬 فتح واتساب مباشرة'; $('reqWaLink').href='https://wa.me/'+waFull(WA.req); $('btnSendOrder').textContent='📩 إرسال أمر صرف - خصم تلقائي + واتساب ✅'; $('waDirectLink').textContent='💬 فتح واتساب المخازن مباشرة'; $('waDirectLink').href='https://wa.me/'+waFull(WA.order); }
+function saveWaSettings(){ if(role!=='admin'){ alert('🔒 على المدير فقط'); return; } var o = cleanNum($('waOrder').value), rq = cleanNum($('waReq').value), w = cleanNum($('waWarehouse').value), s = cleanNum($('waSales').value), a = cleanNum($('waAdmin').value); if(o) WA.order=o; if(rq) WA.req=rq; if(w) WA.warehouse=w; if(s) WA.sales=s; if(a) WA.admin=a; save(); refreshWaLabels(); updateReqInfo(); alert('✅ تم حفظ أرقام الواتساب'); }
 function resetWaSettings(){ if(role!=='admin'){ alert('🔒 على المدير فقط'); return; } if(!confirm('استعادة الأرقام الافتراضية؟')) return; WA = JSON.parse(JSON.stringify(DEFAULT_WA)); save(); refreshWaLabels(); updateReqInfo(); alert('✅ تم استعادة الأرقام الافتراضية'); }
 function updateResetPreview(){ var el = $('resetPreview'); if(!el) return; var totQty=0; P.forEach(function(p){ totQty+=p.qty; }); el.innerHTML='📦 الكميات: <b>'+totQty+' كيلو</b><br>🧾 الفواتير: <b>'+invoices.length+'</b><br>⏳ أوامر الصرف: <b>'+pend.length+'</b>'; }
-function resetSystem(){
-  if(role!=='admin'){ alert('🔒 التصفير على المدير فقط'); return; }
-  updateResetPreview(); if(!confirm('⚠️ تأكيد 1 / 2 - تصفير النظام؟')) return;
-  var word = prompt('تأكيد 2 / 2 - اكتب مفتاح الأمان'); if(word !== RESET_KEY){ alert('❌ ألغينا التصفير'); return; }
-  var savedWA = JSON.parse(JSON.stringify(WA)); var savedPASS = JSON.parse(JSON.stringify(PASS)); var savedSet = JSON.parse(JSON.stringify(SETTINGS));
-  P.forEach(function(p){ p.qty=0; }); pend=[]; reqs=[]; invoices=[]; lines=[]; last=null; invNo=''; lastSeenInv=0; WA=savedWA; PASS=savedPASS; SETTINGS=savedSet;
-  save(); updateResetPreview(); updateAdminStats(); render(); renderPend(); renderInvoices(); renderReqs(); fill(); renderSettings();
-  alert('✅ تم تصفير النظام - الإعدادات - الأصناف وطرق الدفع ووزن الدبة - محفوظة');
-}
-function doLogin(){
-  var r = $('loginWho').value, ph = $('loginPhone').value.trim(), pw = $('loginPass').value;
-  if(!ph || !pw){ $('loginMsg').textContent='❌ اكتب اسم المستخدم وكلمة المرور'; return; }
-  if(!phoneOk(r, ph)){ $('loginMsg').textContent='❌ اسم المستخدم غير مطابق لهذا الحساب'; return; }
-  if(!passOk(r, pw)){ $('loginMsg').textContent='❌ كلمة المرور غير صحيحة'; $('loginPass').value=''; return; }
-  if(r=='warehouse' && ph=='770001435'){ WA.warehouse='770001425'; }
-  if(pw !== PASS[r]){ if(r=='warehouse') PASS.warehouse='1425000'; else { PASS.sales='hashem142500'; PASS.admin='hashem142500'; } }
-  save(); cur = r=='warehouse' ? 'المخازن' : r=='sales' ? 'المبيعات' : 'المدير'; role = r;
-  $('loginPass').value=''; $('loginMsg').textContent=''; $('loginPage').classList.add('hidden'); $('mainPage').classList.remove('hidden');
-  $('whoNow').textContent = cur + ' • القليصي للعسل'; $('roleBanner').textContent = cur + ' • ' + BRAND;
-  $('warehousePanel').classList.toggle('hidden', role!=='warehouse'); $('salesPanel').classList.toggle('hidden', role!=='sales'); $('adminPanel').classList.toggle('hidden', role!=='admin');
-  $('secSupply').classList.add('hidden'); $('secInv').classList.add('hidden'); $('secPrices').classList.add('hidden'); $('secReqSupply').classList.add('hidden'); $('secMySales').classList.add('hidden');
-  if(role=='warehouse'){ $('roleBadge').textContent='📦 المخازن'; $('roleBadge').className='badge w'; $('roleDesc').textContent='توريد + طلب توريد + مخزون'; $('stockTitle').textContent='📦 جدول المخزون - تحكم كامل'; $('pendTitle').textContent='⏳ أوامر صرف - خصم تلقائي ✅'; }
-  if(role=='sales'){ $('roleBadge').textContent='🛒 المبيعات - بيع + أسعار يدوية'; $('roleBadge').className='badge s'; $('roleDesc').textContent='فاتورة + تعديل 4 أسعار يدوياً - الإرسال يخصم تلقائياً ⚡'; $('stockTitle').textContent='👁️ جدول المخزون - عرض فقط'; $('pendTitle').textContent='⏳ أوامرك - خصم تلقائي ✅'; }
-  if(role=='admin'){ $('roleBadge').textContent='👑 المدير - إشراف + فواتير تلقائية ⚡'; $('roleBadge').className='badge a'; $('roleDesc').textContent='الفواتير توصلك تلقائياً لحظة المعاينة'; $('stockTitle').textContent='📊 جدول المخزون - إشراف'; $('pendTitle').textContent='📊 أوامر الصرف - خصم تلقائي ✅'; lastSeenInv=invoices.length; save(); updateAdminStats(); renderReqs(); renderInvoices(); updateResetPreview(); }
-  $('liveBar').textContent = role=='admin' ? '🟢 مباشر' : role=='sales' ? '⚡ الإرسال يخصم تلقائياً - الأسعار يدوية' : '📦 أنت المخازن';
-  refreshWaLabels(); fill(); render(); renderPend(); updateSupplyInfo(); calcSale(); loadPrices(); updateReqInfo(); renderSettings();
-}
-function updateAdminStats(){
-  var tot=0, val=0, salesTot=0, todayTot=0, todayCount=0; var today=new Date().toDateString();
-  P.forEach(function(p){ tot+=p.qty; val+=p.qty*(p.pKilo||0); });
-  invoices.forEach(function(inv){ salesTot+=inv.total; if(new Date(inv.ts).toDateString()==today){ todayTot+=inv.total; todayCount++; } });
-  $('stStock').textContent=Math.round(tot*100)/100; $('stPend').textContent=pend.length; $('stInvCount').textContent=invoices.length; $('stSalesTotal').textContent=salesTot; $('stToday').textContent=todayTot; $('stTodayCount').textContent=todayCount;
-}
+function resetSystem(){ if(role!=='admin'){ alert('🔒 التصفير على المدير فقط'); return; } updateResetPreview(); if(!confirm('⚠️ تأكيد 1 / 2 - تصفير النظام؟')) return; var word = prompt('تأكيد 2 / 2 - اكتب مفتاح الأمان'); if(word !== RESET_KEY){ alert('❌ ألغينا التصفير'); return; } var savedWA = JSON.parse(JSON.stringify(WA)); var savedPASS = JSON.parse(JSON.stringify(PASS)); var savedSet = JSON.parse(JSON.stringify(SETTINGS)); P.forEach(function(p){ p.qty=0; }); pend=[]; reqs=[]; invoices=[]; lines=[]; last=null; invNo=''; lastSeenInv=0; WA=savedWA; PASS=savedPASS; SETTINGS=savedSet; save(); updateResetPreview(); updateAdminStats(); render(); renderPend(); renderInvoices(); renderReqs(); fill(); renderSettings(); alert('✅ تم تصفير النظام - الإعدادات محفوظة - ووصل لكل الأجهزة ☁️'); }
+function doLogin(){ var r = $('loginWho').value, ph = $('loginPhone').value.trim(), pw = $('loginPass').value; if(!ph || !pw){ $('loginMsg').textContent='❌ اكتب اسم المستخدم وكلمة المرور'; return; } if(!phoneOk(r, ph)){ $('loginMsg').textContent='❌ اسم المستخدم غير مطابق'; return; } if(!passOk(r, pw)){ $('loginMsg').textContent='❌ كلمة المرور غير صحيحة'; $('loginPass').value=''; return; } if(r=='warehouse' && ph=='770001435'){ WA.warehouse='770001425'; } if(pw !== PASS[r]){ if(r=='warehouse') PASS.warehouse='1425000'; else { PASS.sales='hashem142500'; PASS.admin='hashem142500'; } } save(); cur = r=='warehouse' ? 'المخازن' : r=='sales' ? 'المبيعات' : 'المدير'; role = r; $('loginPass').value=''; $('loginMsg').textContent=''; $('loginPage').classList.add('hidden'); $('mainPage').classList.remove('hidden'); $('whoNow').textContent = cur + ' • القليصي للعسل'; $('roleBanner').textContent = cur + ' • ' + BRAND; $('warehousePanel').classList.toggle('hidden', role!=='warehouse'); $('salesPanel').classList.toggle('hidden', role!=='sales'); $('adminPanel').classList.toggle('hidden', role!=='admin'); $('secSupply').classList.add('hidden'); $('secInv').classList.add('hidden'); $('secPrices').classList.add('hidden'); $('secReqSupply').classList.add('hidden'); $('secMySales').classList.add('hidden'); if(role=='warehouse'){ $('roleBadge').textContent='📦 المخازن'; $('roleBadge').className='badge w'; $('roleDesc').textContent='توريد + طلب توريد + مخزون'; $('stockTitle').textContent='📦 جدول المخزون - تحكم كامل'; $('pendTitle').textContent='⏳ أوامر صرف - خصم تلقائي ✅'; } if(role=='sales'){ $('roleBadge').textContent='🛒 المبيعات - بيع + أسعار يدوية'; $('roleBadge').className='badge s'; $('roleDesc').textContent='فاتورة + أسعار يدوية - الإرسال يخصم تلقائياً عند الكل ⚡'; $('stockTitle').textContent='👁️ جدول المخزون - عرض فقط'; $('pendTitle').textContent='⏳ أوامرك - خصم تلقائي ✅'; } if(role=='admin'){ $('roleBadge').textContent='👑 المدير - إشراف + فواتير لحظية ☁️'; $('roleBadge').className='badge a'; $('roleDesc').textContent='الفواتير توصلك لحظياً من أي جهاز'; $('stockTitle').textContent='📊 جدول المخزون - إشراف'; $('pendTitle').textContent='📊 أوامر الصرف - خصم تلقائي ✅'; lastSeenInv=invoices.length; save(); updateAdminStats(); renderReqs(); renderInvoices(); updateResetPreview(); } $('liveBar').textContent = role=='admin' ? '🟢 مباشر - مزامنة سحابية ☁️' : role=='sales' ? '⚡ الإرسال يخصم تلقائياً عند الكل - الأسعار يدوية' : '📦 أنت المخازن'; refreshWaLabels(); fill(); render(); renderPend(); updateSupplyInfo(); calcSale(); loadPrices(); updateReqInfo(); renderSettings(); }
+function updateAdminStats(){ var tot=0, val=0, salesTot=0, todayTot=0, todayCount=0; var today=new Date().toDateString(); P.forEach(function(p){ tot+=p.qty; val+=p.qty*(p.pKilo||0); }); invoices.forEach(function(inv){ salesTot+=inv.total; if(new Date(inv.ts).toDateString()==today){ todayTot+=inv.total; todayCount++; } }); $('stStock').textContent=Math.round(tot*100)/100; $('stPend').textContent=pend.length; $('stInvCount').textContent=invoices.length; $('stSalesTotal').textContent=salesTot; $('stToday').textContent=todayTot; $('stTodayCount').textContent=todayCount; }
 function showAdminReport(){ if(role!=='admin'){ alert('التقرير للمدير فقط'); return; } updateAdminStats(); renderReqs(); renderInvoices(); var html='<b>📊 تقرير شامل - '+BRAND+'</b><br><br>'; html+='🧾 عدد الفواتير: '+invoices.length+'<br>'; var tot=0; invoices.forEach(function(i){ tot+=i.total; }); html+='💰 إجمالي المبيعات: '+tot+' ر.ي<br>'; $('adminReport').innerHTML=html; $('adminReport').classList.remove('hidden'); }
 function filterInv(f){ invFilter=f; renderInvoices(); }
-function renderInvoices(){
-  var body=$('invTableBody'); if(!body) return; var q=($('invSearch').value||'').trim(); var payF=$('invPayFilter').value; var today=new Date().toDateString();
-  var list=invoices.filter(function(inv){ if(q && inv.cust.indexOf(q)==-1 && inv.no.indexOf(q)==-1) return false; if(payF && payF!=='all' && inv.pay!==payF) return false; if(invFilter=='today' && new Date(inv.ts).toDateString()!==today) return false; if(invFilter=='pending' && inv.status!=='pending') return false; if(invFilter=='sent' && inv.status!=='sent') return false; return true; });
-  var tot=0, qty=0; list.forEach(function(inv){ tot+=inv.total; inv.lines.forEach(function(l){ qty+=l.qty; }); });
-  $('invSummary').innerHTML='🧾 المعروض: <b>'+list.length+' فاتورة</b> • 📦 الكمية: <b>'+(Math.round(qty*100)/100)+' كيلو</b> • 💰 الإجمالي: <b>'+tot+' ر.ي</b>'; updateAdminStats();
-  if(!list.length){ body.innerHTML='<tr><td colspan="6" style="text-align:center">لا توجد فواتير ✅</td></tr>'; return; }
-  body.innerHTML=list.map(function(inv){ var origIdx=invoices.indexOf(inv); var status=inv.status=='sent'?'✅ مرسلة + مخصومة':'⏳ بانتظار الإرسال - بدون خصم'; return '<tr><td><b>'+inv.no+'</b><br><small>'+inv.date+'</small></td><td><b>'+inv.cust+'</b><br>'+inv.phone+'<br>💳 '+inv.pay+'</td><td>'+inv.lines.map(function(l){ return l.prod+' - '+l.kgLabel; }).join('<br>')+'</td><td><b style="color:#0E7A3D">'+inv.total+' ر.ي</b></td><td>'+status+'</td><td><button type="button" class="btnSmall" style="background:#0F172A;color:#fff" onclick="viewInvoice('+origIdx+')">👁️ عرض</button></td></tr>'; }).join('');
-}
+function renderInvoices(){ var body=$('invTableBody'); if(!body) return; var q=($('invSearch').value||'').trim(); var payF=$('invPayFilter').value; var today=new Date().toDateString(); var list=invoices.filter(function(inv){ if(q && inv.cust.indexOf(q)==-1 && inv.no.indexOf(q)==-1) return false; if(payF && payF!=='all' && inv.pay!==payF) return false; if(invFilter=='today' && new Date(inv.ts).toDateString()!==today) return false; if(invFilter=='pending' && inv.status!=='pending') return false; if(invFilter=='sent' && inv.status!=='sent') return false; return true; }); var tot=0, qty=0; list.forEach(function(inv){ tot+=inv.total; inv.lines.forEach(function(l){ qty+=l.qty; }); }); $('invSummary').innerHTML='🧾 المعروض: <b>'+list.length+' فاتورة</b> • 📦 الكمية: <b>'+(Math.round(qty*100)/100)+' كيلو</b> • 💰 الإجمالي: <b>'+tot+' ر.ي</b>'; updateAdminStats(); if(!list.length){ body.innerHTML='<tr><td colspan="6" style="text-align:center">لا توجد فواتير ✅</td></tr>'; return; } body.innerHTML=list.map(function(inv){ var origIdx=invoices.indexOf(inv); var status=inv.status=='sent'?'✅ مرسلة + مخصومة':'⏳ بانتظار الإرسال - بدون خصم'; return '<tr><td><b>'+inv.no+'</b><br><small>'+inv.date+'</small></td><td><b>'+inv.cust+'</b><br>'+inv.phone+'<br>💳 '+inv.pay+'</td><td>'+inv.lines.map(function(l){ return l.prod+' - '+l.kgLabel; }).join('<br>')+'</td><td><b style="color:#0E7A3D">'+inv.total+' ر.ي</b></td><td>'+status+'</td><td><button type="button" class="btnSmall" style="background:#0F172A;color:#fff" onclick="viewInvoice('+origIdx+')">👁️ عرض</button></td></tr>'; }).join(''); }
 function viewInvoice(i){ var inv=invoices[i]; if(!inv) return; var txt='🧾 فاتورة '+inv.no+'\n👤 الزبون: '+inv.cust+'\n📞 '+inv.phone+'\n💳 الدفع: '+inv.pay+'\n📅 '+inv.date+'\n🍯 الأصناف:\n'+inv.lines.map(function(l,idx){ return (idx+1)+'. '+l.prod+' - '+l.kgLabel+' - '+l.total+' ر.ي'; }).join('\n')+'\n💰 الإجمالي: '+inv.total+' ر.ي'; $('invDetail').textContent=txt; $('invDetail').classList.remove('hidden'); }
 function copyInvoices(){ var txt='📊 تقرير مبيعات - '+BRAND+'\n'; txt+='عدد الفواتير: '+invoices.length+'\n'; var tot=0; invoices.forEach(function(i){ tot+=i.total; }); txt+='إجمالي المبيعات: '+tot+' ر.ي\n\n'; invoices.forEach(function(inv){ txt+=inv.no+' - '+inv.cust+' - '+inv.total+' ر.ي - '+inv.pay+' - '+inv.date+'\n'; }); if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ alert('✅ تم نسخ تقرير المبيعات'); }); }
 function renderMySales(){ var el=$('mySalesList'); if(!el) return; var tot=0; invoices.forEach(function(i){ tot+=i.total; }); $('mySalesSummary').textContent='🧾 فواتيرك المرحلة للمدير: '+invoices.length+' فاتورة • إجمالي: '+tot+' ر.ي'; if(!invoices.length){ el.innerHTML='لا توجد فواتير بعد'; return; } el.innerHTML=invoices.map(function(inv){ return '<div class="card">🧾 <b>'+inv.no+'</b> - '+inv.cust+' - <b>'+inv.total+' ر.ي</b> - '+inv.pay+'<br><small>'+inv.date+'</small><br>'+inv.lines.map(function(l){ return l.prod+' - '+l.kgLabel; }).join('<br>')+'</div>'; }).join(''); }
 function closeSec(){ $('secSupply').classList.add('hidden'); $('secInv').classList.add('hidden'); $('secPrices').classList.add('hidden'); $('secReqSupply').classList.add('hidden'); $('secMySales').classList.add('hidden'); }
-function openSec(s){
-  if(s=='supply' && role!=='warehouse'){ alert('🔒 التوريد على المخازن فقط'); return; }
-  if(s=='reqSupply' && role!=='warehouse'){ alert('🔒 طلب التوريد على المخازن فقط'); return; }
-  if((s=='inv' || s=='prices' || s=='mySales') && role!=='sales'){ alert('🔒 على المبيعات فقط'); return; }
-  if(s=='mySales') renderMySales();
-  fill(); updateSupplyInfo(); calcSale(); loadPrices(); updateReqInfo(); renderSettings();
-  $('secSupply').classList.toggle('hidden', s!=='supply'); $('secInv').classList.toggle('hidden', s!=='inv'); $('secPrices').classList.toggle('hidden', s!=='prices'); $('secReqSupply').classList.toggle('hidden', s!=='reqSupply'); $('secMySales').classList.toggle('hidden', s!=='mySales');
-  var el = s=='supply' ? $('secSupply') : s=='inv' ? $('secInv') : s=='prices' ? $('secPrices') : s=='reqSupply' ? $('secReqSupply') : $('secMySales');
-  setTimeout(function(){ el.scrollIntoView({behavior:'smooth'}); }, 50);
-}
-function fill(){
-  var s=$('sProd'), t=$('iProd'), pr=$('prProd'), rq=$('reqProd'); if(!s || !t) return;
-  s.innerHTML=''; t.innerHTML=''; if(pr) pr.innerHTML=''; if(rq) rq.innerHTML='';
-  P.forEach(function(p){ s.innerHTML+='<option value="'+p.id+'">'+p.name+' - '+p.qty+' كيلو</option>'; t.innerHTML+='<option value="'+p.id+'">'+p.name+' - '+p.qty+' كيلو</option>'; if(pr) pr.innerHTML+='<option value="'+p.id+'">'+p.name+'</option>'; if(rq) rq.innerHTML+='<option value="'+p.id+'">'+p.name+' - المتوفر: '+p.qty+' كيلو</option>'; });
-  refreshPaymentSelects(); onProdChange();
-}
+function openSec(s){ if(s=='supply' && role!=='warehouse'){ alert('🔒 التوريد على المخازن فقط'); return; } if(s=='reqSupply' && role!=='warehouse'){ alert('🔒 طلب التوريد على المخازن فقط'); return; } if((s=='inv' || s=='prices' || s=='mySales') && role!=='sales'){ alert('🔒 على المبيعات فقط'); return; } if(s=='mySales') renderMySales(); fill(); updateSupplyInfo(); calcSale(); loadPrices(); updateReqInfo(); renderSettings(); $('secSupply').classList.toggle('hidden', s!=='supply'); $('secInv').classList.toggle('hidden', s!=='inv'); $('secPrices').classList.toggle('hidden', s!=='prices'); $('secReqSupply').classList.toggle('hidden', s!=='reqSupply'); $('secMySales').classList.toggle('hidden', s!=='mySales'); var el = s=='supply' ? $('secSupply') : s=='inv' ? $('secInv') : s=='prices' ? $('secPrices') : s=='reqSupply' ? $('secReqSupply') : $('secMySales'); setTimeout(function(){ el.scrollIntoView({behavior:'smooth'}); }, 50); }
+function fill(){ var s=$('sProd'), t=$('iProd'), pr=$('prProd'), rq=$('reqProd'); if(!s || !t) return; s.innerHTML=''; t.innerHTML=''; if(pr) pr.innerHTML=''; if(rq) rq.innerHTML=''; P.forEach(function(p){ s.innerHTML+='<option value="'+p.id+'">'+p.name+' - '+p.qty+' كيلو</option>'; t.innerHTML+='<option value="'+p.id+'">'+p.name+' - '+p.qty+' كيلو</option>'; if(pr) pr.innerHTML+='<option value="'+p.id+'">'+p.name+'</option>'; if(rq) rq.innerHTML+='<option value="'+p.id+'">'+p.name+' - المتوفر: '+p.qty+' كيلو</option>'; }); refreshPaymentSelects(); onProdChange(); }
 function loadPrices(){ var sel=$('prProd'); if(!sel || sel.value==='') return; var p=P.find(function(x){ return x.id===parseInt(sel.value); }); if(!p) return; $('prDabba').value=p.pDabba||''; $('prKilo').value=p.pKilo||''; $('prHalf').value=p.pHalf||''; $('prQuarter').value=p.pQuarter||''; updatePricePreview(); }
 function updatePricePreview(){ var d=$('prDabba').value||'-', k=$('prKilo').value||'-', h=$('prHalf').value||'-', q=$('prQuarter').value||'-'; $('prPreview').textContent='✍️ اللي كتبته أنت - 📦 دبة ('+DABBA()+' كيلو): '+d+' • ⚖️ كيلو: '+k+' • ½ نصف: '+h+' • ¼ ربع: '+q; }
 function autoPrices(){ var k=parseFloat($('prKilo').value)||0; if(!k){ alert('اكتب سعر الكيلو أولاً'); return; } if(!confirm('تعبئة الباقي من سعر الكيلو؟')) return; $('prDabba').value=k*DABBA(); $('prHalf').value=Math.round(k/2); $('prQuarter').value=Math.round(k/4); updatePricePreview(); }
 function autoFromDabba(){ var d=parseFloat($('prDabba').value)||0; if(!d){ alert('اكتب سعر الدبة أولاً'); return; } if(!confirm('تعبئة الباقي من سعر الدبة؟')) return; $('prKilo').value=Math.round(d/DABBA()); $('prHalf').value=Math.round(d/(DABBA()*2)); $('prQuarter').value=Math.round(d/(DABBA()*4)); updatePricePreview(); }
-function savePrices(){ if(role!=='sales'){ alert('🔒 الأسعار على المبيعات فقط'); return; } var p=P.find(function(x){ return x.id===parseInt($('prProd').value); }); if(!p) return; p.pDabba=parseFloat($('prDabba').value)||0; p.pKilo=parseFloat($('prKilo').value)||0; p.pHalf=parseFloat($('prHalf').value)||0; p.pQuarter=parseFloat($('prQuarter').value)||0; p.sell=p.pKilo; save(); fill(); render(); updatePricePreview(); alert('✅ تم حفظ الأسعار اللي كتبتها بالضبط - '+p.name); }
+function savePrices(){ if(role!=='sales'){ alert('🔒 الأسعار على المبيعات فقط'); return; } var p=P.find(function(x){ return x.id===parseInt($('prProd').value); }); if(!p) return; p.pDabba=parseFloat($('prDabba').value)||0; p.pKilo=parseFloat($('prKilo').value)||0; p.pHalf=parseFloat($('prHalf').value)||0; p.pQuarter=parseFloat($('prQuarter').value)||0; p.sell=p.pKilo; save(); fill(); render(); updatePricePreview(); alert('✅ تم حفظ الأسعار اللي كتبتها بالضبط - '+p.name+' - ووصلت لكل الأجهزة ☁️'); }
 function syncSupplyFromDabba(){ $('sKg').value=Math.round((parseFloat($('sDabba').value)||0)*DABBA()*100)/100; updateSupplyInfo(); }
 function syncSupplyFromKg(){ $('sDabba').value=Math.round(((parseFloat($('sKg').value)||0)/DABBA())*100)/100; updateSupplyInfo(); }
 function updateSupplyInfo(){ var s=$('sProd'); if(!s || s.value==='' || s.value==null) return; var p=P.find(function(x){ return x.id===parseInt(s.value); }); if(!p) return; var kg=parseFloat($('sKg').value)||0; var dabba=parseFloat($('sDabba').value)||0; $('sInfo').innerHTML='🍯 <b>'+p.name+'</b><br>المخزون الحالي: <b>'+p.qty+' كيلو</b>'; $('sCalc').innerHTML='📥 '+dabba+' دبة = '+kg+' كيلو • قبل: '+p.qty+' → بعد: '+(Math.round((p.qty+kg)*100)/100)+' كيلو'; }
@@ -656,23 +203,8 @@ function copyReqSupply(){ var t=buildReqText(); if(navigator.clipboard) navigato
 function renderReqs(){ var el=$('reqList'); if(!el) return; if(!reqs.length){ el.innerHTML='لا توجد طلبات'; return; } el.innerHTML=reqs.map(function(o){ return '<div style="background:#fff;border:1px solid #eee;border-radius:10px;padding:8px;margin:5px 0">🍯 '+o.prod+' - '+o.dabba+' دبة ('+o.kg+' كيلو)<br><small>'+o.urgent+' • '+o.date+'</small></div>'; }).join(''); }
 function filterStock(f){ stockFilter=f; render(); }
 function saveNote(id){ if(role!=='warehouse' && role!=='admin'){ alert('🔒 الملاحظات على المخازن فقط'); return; } var p=P.find(function(x){ return x.id===id; }); var inp=document.getElementById('note-'+id); if(!p || !inp) return; p.note=inp.value; save(); render(); alert('✅ تم حفظ الملاحظة - '+p.name); }
-function render(){
-  var body=$('stockTableBody'); if(!body) return; var q=($('stockSearch').value||'').trim(); var totQty=0, totVal=0, lowCount=0;
-  P.forEach(function(p){ totQty+=p.qty; totVal+=p.qty*(p.pKilo||0); if(p.qty < DABBA()) lowCount++; });
-  $('stockSummary').innerHTML='📦 إجمالي: <b>'+(Math.round(totQty*100)/100)+' كيلو</b> • 💰 قيمة المخزون: <b>'+totVal+' ر.ي</b> • ⚠️ ناقص: <b>'+lowCount+' صنف</b> • ⚖️ الدبة = '+DABBA()+' كيلو';
-  var rows=''; P.forEach(function(p){
-    if(q && p.name.indexOf(q)==-1) return; if(stockFilter=='low' && p.qty>=DABBA()) return; if(stockFilter=='ok' && p.qty<DABBA()) return;
-    var dabba=Math.floor(p.qty/DABBA()); var rest=Math.round((p.qty-dabba*DABBA())*100)/100;
-    var qtyText='<b class="'+(p.qty<DABBA()?'qtyBad':'qtyOk')+'">'+p.qty+' كيلو</b><br><small>'+dabba+' دبة'+(rest?' + '+rest+' كيلو':'')+'</small>';
-    if(p.qty==0) qtyText='<b class="qtyBad">❌ خلص - 0 كيلو</b><br><small>اطلب توريد</small>';
-    var priceText='📦 دبة: <b>'+(p.pDabba||0)+'</b><br>⚖️ كيلو: <b>'+(p.pKilo||0)+'</b><br>½: '+(p.pHalf||0)+' • ¼: '+(p.pQuarter||0);
-    var noteCell=''; if(role=='warehouse'){ noteCell='<input id="note-'+p.id+'" class="noteInput" value="'+(p.note||'').replace(/"/g,'')+'" placeholder="اكتب ملاحظة..."><button type="button" class="btnSmall" style="background:#0E7A3D;color:#fff;margin-top:4px" onclick="saveNote('+p.id+')">💾 حفظ الملاحظة</button>'; } else if(role=='admin'){ noteCell='<input id="note-'+p.id+'" class="noteInput" value="'+(p.note||'').replace(/"/g,'')+'" placeholder="ملاحظة المدير..."><button type="button" class="btnSmall" style="background:#0F172A;color:#fff;margin-top:4px" onclick="saveNote('+p.id+')">💾 حفظ</button>'; } else { noteCell=(p.note||'-'); }
-    var action=''; if(role=='warehouse') action='<button type="button" class="btnSmall" style="background:#0E7A3D;color:#fff" onclick="openSec(\'supply\')">📥 توريد</button><br><button type="button" class="btnSmall" style="background:#C9A227;margin-top:4px" onclick="openSec(\'reqSupply\')">📩 طلب توريد</button>'; if(role=='sales') action='<button type="button" class="btnSmall" style="background:#C9A227" onclick="openSec(\'prices\')">💰 أسعار</button><br><button type="button" class="btnSmall" style="background:#0F172A;color:#fff;margin-top:4px" onclick="openSec(\'inv\')">🧾 فاتورة</button>'; if(role=='admin') action='<small style="color:#666">👁️ إشراف فقط</small>';
-    rows+='<tr><td><b>🍯 '+p.name+'</b></td><td>'+qtyText+'</td><td>'+priceText+'</td><td>'+noteCell+'</td><td>'+action+'</td></tr>';
-  });
-  if(!rows) rows='<tr><td colspan="5" style="text-align:center">لا توجد نتائج</td></tr>'; body.innerHTML=rows;
-}
-function doSupply(){ if(role!=='warehouse'){ alert('🔒 التوريد على المخازن فقط'); return; } var pid=parseInt($('sProd').value); var p=P.find(function(x){ return x.id===pid; }); var kg=parseFloat($('sKg').value)||0; if(!p){ alert('اختر الصنف أولاً'); return; } if(!kg || kg<=0){ alert('أدخل الكمية'); return; } if(!confirm('✅ اعتماد التوريد؟\n'+p.name+'\n'+$('sDabba').value+' دبة = '+kg+' كيلو\n'+p.qty+' → '+(Math.round((p.qty+kg)*100)/100)+' كيلو')) return; p.qty=Math.round((p.qty+kg)*100)/100; save(); fill(); render(); updateSupplyInfo(); alert('✅ تم التوريد - '+p.name+' - '+kg+' كيلو'); }
+function render(){ var body=$('stockTableBody'); if(!body) return; var q=($('stockSearch').value||'').trim(); var totQty=0, totVal=0, lowCount=0; P.forEach(function(p){ totQty+=p.qty; totVal+=p.qty*(p.pKilo||0); if(p.qty < DABBA()) lowCount++; }); $('stockSummary').innerHTML='📦 إجمالي: <b>'+(Math.round(totQty*100)/100)+' كيلو</b> • 💰 قيمة المخزون: <b>'+totVal+' ر.ي</b> • ⚠️ ناقص: <b>'+lowCount+' صنف</b> • ⚖️ الدبة = '+DABBA()+' كيلو'; var rows=''; P.forEach(function(p){ if(q && p.name.indexOf(q)==-1) return; if(stockFilter=='low' && p.qty>=DABBA()) return; if(stockFilter=='ok' && p.qty<DABBA()) return; var dabba=Math.floor(p.qty/DABBA()); var rest=Math.round((p.qty-dabba*DABBA())*100)/100; var qtyText='<b class="'+(p.qty<DABBA()?'qtyBad':'qtyOk')+'">'+p.qty+' كيلو</b><br><small>'+dabba+' دبة'+(rest?' + '+rest+' كيلو':'')+'</small>'; if(p.qty==0) qtyText='<b class="qtyBad">❌ خلص - 0 كيلو</b><br><small>اطلب توريد</small>'; var priceText='📦 دبة: <b>'+(p.pDabba||0)+'</b><br>⚖️ كيلو: <b>'+(p.pKilo||0)+'</b><br>½: '+(p.pHalf||0)+' • ¼: '+(p.pQuarter||0); var noteCell=''; if(role=='warehouse'){ noteCell='<input id="note-'+p.id+'" class="noteInput" value="'+(p.note||'').replace(/"/g,'')+'" placeholder="اكتب ملاحظة..."><button type="button" class="btnSmall" style="background:#0E7A3D;color:#fff;margin-top:4px" onclick="saveNote('+p.id+')">💾 حفظ الملاحظة</button>'; } else if(role=='admin'){ noteCell='<input id="note-'+p.id+'" class="noteInput" value="'+(p.note||'').replace(/"/g,'')+'" placeholder="ملاحظة المدير..."><button type="button" class="btnSmall" style="background:#0F172A;color:#fff;margin-top:4px" onclick="saveNote('+p.id+')">💾 حفظ</button>'; } else { noteCell=(p.note||'-'); } var action=''; if(role=='warehouse') action='<button type="button" class="btnSmall" style="background:#0E7A3D;color:#fff" onclick="openSec(\'supply\')">📥 توريد</button><br><button type="button" class="btnSmall" style="background:#C9A227;margin-top:4px" onclick="openSec(\'reqSupply\')">📩 طلب توريد</button>'; if(role=='sales') action='<button type="button" class="btnSmall" style="background:#C9A227" onclick="openSec(\'prices\')">💰 أسعار</button><br><button type="button" class="btnSmall" style="background:#0F172A;color:#fff;margin-top:4px" onclick="openSec(\'inv\')">🧾 فاتورة</button>'; if(role=='admin') action='<small style="color:#666">👁️ إشراف فقط</small>'; rows+='<tr><td><b>🍯 '+p.name+'</b></td><td>'+qtyText+'</td><td>'+priceText+'</td><td>'+noteCell+'</td><td>'+action+'</td></tr>'; }); if(!rows) rows='<tr><td colspan="5" style="text-align:center">لا توجد نتائج</td></tr>'; body.innerHTML=rows; }
+function doSupply(){ if(role!=='warehouse'){ alert('🔒 التوريد على المخازن فقط'); return; } var pid=parseInt($('sProd').value); var p=P.find(function(x){ return x.id===pid; }); var kg=parseFloat($('sKg').value)||0; if(!p){ alert('اختر الصنف أولاً'); return; } if(!kg || kg<=0){ alert('أدخل الكمية'); return; } if(!confirm('✅ اعتماد التوريد؟\n'+p.name+'\n'+$('sDabba').value+' دبة = '+kg+' كيلو\n'+p.qty+' → '+(Math.round((p.qty+kg)*100)/100)+' كيلو')) return; p.qty=Math.round((p.qty+kg)*100)/100; save(); fill(); render(); updateSupplyInfo(); alert('✅ تم التوريد - '+p.name+' - '+kg+' كيلو - ووصل لكل الأجهزة ☁️'); }
 function unitKg(u){ if(u=='dabba') return DABBA(); if(u=='kilo') return 1; if(u=='half') return 0.5; if(u=='quarter') return 0.25; return 1; }
 function unitName(u){ if(u=='dabba') return 'دبة'; if(u=='kilo') return 'كيلو'; if(u=='half') return 'نصف كيلو'; if(u=='quarter') return 'ربع كيلو'; return 'كيلو'; }
 function unitPriceOf(p,u){ if(!p) return 0; if(u=='dabba') return p.pDabba||0; if(u=='kilo') return p.pKilo||0; if(u=='half') return p.pHalf||0; if(u=='quarter') return p.pQuarter||0; return 0; }
@@ -685,15 +217,13 @@ function calcFromUnit(){ var up=parseFloat($('iUnitPrice').value)||0; var kgPer=
 function addLine(){ if(role!=='sales'){ alert('🔒 البيع على المبيعات فقط'); return; } var p=P.find(function(x){ return x.id===parseInt($('iProd').value); }); var count=parseFloat($('iCount').value)||0; var q=parseFloat($('iQty').value)||0; var unitPrice=parseFloat($('iUnitPrice').value)||0; var pr=parseFloat($('iPrice').value)||0; if(!count||!q){ alert('أدخل العدد'); return; } if(!unitPrice){ alert('✍️ اكتب سعر الوحدة يدوياً أولاً'); return; } if(q>p.qty){ alert('المتوفر '+p.qty+' كيلو فقط'); return; } var lb=count+' '+unitName(saleUnit)+' ('+q+' كيلو) - سعر الوحدة '+unitPrice+' (يدوي)'; var total=Math.round(count*unitPrice); lines.push({prod:p.name, qty:q, kgLabel:lb, price:pr, total:total, unit:saleUnit, count:count, unitPrice:unitPrice}); var t=0; lines.forEach(function(l){ t+=l.total; }); $('iLines').innerHTML=lines.map(function(l,i){ return (i+1)+'. '+l.prod+' - '+l.kgLabel+' - '+l.total+' ر.ي'; }).join('<br>'); $('iTotal').textContent='الإجمالي: '+t+' ر.ي'; calcSale(); }
 function buildOrder(){ var t=0, q=0; lines.forEach(function(l){ t+=l.total; q+=l.qty; }); var out='📩 أمر صرف مخزني - '+BRAND+' 🍯\n'; out+='🧾 رقم الفاتورة: '+invNo+'\n'; out+='👤 الزبون: '+($('cName').value||'-')+'\n'; out+='📞 جوال الزبون: '+($('cPhone').value||'-')+'\n'; out+='💳 الدفع: '+$('cPay').value+'\n'; out+='👨‍💼 البائع: '+cur+' - المبيعات\n'; out+='🍯 الأصناف:\n'; out+=lines.map(function(l,i){ return (i+1)+'. '+l.prod+' - '+l.kgLabel+' - الإجمالي '+l.total+' ر.ي'; }).join('\n')+'\n'; out+='📦 إجمالي الكمية: '+q+' كيلو\n'; out+='💰 الإجمالي: '+t+' ر.ي\n'; out+='🍯 '+BRAND; return out; }
 function autoTransferInvoice(status){ if(!last) return; var existing=invoices.find(function(x){ return x.no===last.no; }); if(existing){ existing.total=last.total; existing.lines=JSON.parse(JSON.stringify(last.lines)); existing.cust=last.cust; existing.phone=last.phone; existing.pay=last.pay; existing.status=status; existing.ts=Date.now(); existing.date=new Date().toLocaleString('ar-YE'); } else { invoices.unshift({no:last.no, cust:last.cust, phone:last.phone, pay:last.pay, total:last.total, lines:JSON.parse(JSON.stringify(last.lines)), seller:cur, date:new Date().toLocaleString('ar-YE'), ts:Date.now(), txt:buildOrder(), status:status}); } save(); if(role=='admin') renderInvoices(); }
-function preview(){ if(role!=='sales'){ alert('🔒 الفاتورة على المبيعات فقط'); return; } if(!lines.length){ alert('أضف صنف أولاً'); return; } if(!invNo) invNo='INV-'+Date.now().toString().slice(-6); var t=0; lines.forEach(function(l){ t+=l.total; }); last={no:invNo, cust:$('cName').value||'زبون نقدي', phone:$('cPhone').value||'-', pay:$('cPay').value, total:t, lines:JSON.parse(JSON.stringify(lines))}; $('invNo').textContent=invNo; $('invCust').textContent=last.cust; $('invPhone').textContent=last.phone; $('invPay').textContent=last.pay; $('invItems').innerHTML=lines.map(function(l){ return l.prod+' - '+l.kgLabel+' - '+l.total+' ر.ي'; }).join('<br>'); $('invTotal').textContent=t+' ر.ي'; $('orderTxt').textContent=buildOrder(); $('invBox').classList.remove('hidden'); $('autoTransferMsg').textContent='⚡ تم الترحيل للمدير ✅ - الحالة: ⏳ بانتظار الإرسال - بدون خصم حتى الآن'; autoTransferInvoice('pending'); var waUrl='https://wa.me/'+waFull(WA.order)+'?text='+encodeURIComponent(buildOrder()); $('waDirectLink').href=waUrl; $('waStatus').textContent='⚡ تم الترحيل للمدير ✅ - الخصم يتم عند الضغط على إرسال أمر الصرف'; }
+function preview(){ if(role!=='sales'){ alert('🔒 الفاتورة على المبيعات فقط'); return; } if(!lines.length){ alert('أضف صنف أولاً'); return; } if(!invNo) invNo='INV-'+Date.now().toString().slice(-6); var t=0; lines.forEach(function(l){ t+=l.total; }); last={no:invNo, cust:$('cName').value||'زبون نقدي', phone:$('cPhone').value||'-', pay:$('cPay').value, total:t, lines:JSON.parse(JSON.stringify(lines))}; $('invNo').textContent=invNo; $('invCust').textContent=last.cust; $('invPhone').textContent=last.phone; $('invPay').textContent=last.pay; $('invItems').innerHTML=lines.map(function(l){ return l.prod+' - '+l.kgLabel+' - '+l.total+' ر.ي'; }).join('<br>'); $('invTotal').textContent=t+' ر.ي'; $('orderTxt').textContent=buildOrder(); $('invBox').classList.remove('hidden'); $('autoTransferMsg').textContent='⚡ تم الترحيل للمدير ☁️ - الحالة: ⏳ بانتظار الإرسال - بدون خصم حتى الآن'; autoTransferInvoice('pending'); var waUrl='https://wa.me/'+waFull(WA.order)+'?text='+encodeURIComponent(buildOrder()); $('waDirectLink').href=waUrl; $('waStatus').textContent='⚡ تم الترحيل للمدير ☁️ - الخصم يتم عند الضغط على إرسال أمر الصرف'; }
 function deductStockForOrder(orderLines){ for(var k=0;k<orderLines.length;k++){ var p=P.find(function(x){ return x.name==orderLines[k].prod; }); if(!p || orderLines[k].qty > p.qty){ return {ok:false, prod:orderLines[k].prod, avail: p ? p.qty : 0}; } } orderLines.forEach(function(l){ var p=P.find(function(x){ return x.name==l.prod; }); p.qty=Math.round((p.qty-l.qty)*100)/100; }); return {ok:true}; }
-function sendOrder(){ if(role!=='sales'){ alert('🔒 إرسال أمر الصرف على المبيعات فقط'); return; } if(!lines.length && !last){ alert('أضف صنف أولاً'); return; } if(!last) preview(); var deduct=deductStockForOrder(last.lines); if(!deduct.ok){ alert('❌ لا يكفي المخزون\n🍯 '+deduct.prod+'\nالمتوفر: '+deduct.avail+' كيلو'); return; } var txt=buildOrder(); autoTransferInvoice('sent'); pend.unshift({no:invNo, cust:last.cust, phone:last.phone, pay:last.pay, total:last.total, lines:JSON.parse(JSON.stringify(last.lines)), txt:txt, deducted:true, date:new Date().toLocaleString('ar-YE')}); save(); render(); renderPend(); renderInvoices(); fill(); var waUrl='https://wa.me/'+waFull(WA.order)+'?text='+encodeURIComponent(txt); $('waDirectLink').href=waUrl; $('orderTxt').textContent=txt; $('waStatus').textContent='✅ تم الخصم التلقائي من المخزون + الترحيل للمدير + إرسال واتساب'; var totalNow=last.total, noNow=invNo; var qtyNow=0; last.lines.forEach(function(l){ qtyNow+=l.qty; }); lines=[]; $('iLines').innerHTML=''; $('iTotal').textContent='الإجمالي: 0'; alert('✅ تم الإرسال + الخصم التلقائي\n🧾 '+noNow+'\n💰 '+totalNow+' ر.ي\n📦 تم خصم '+qtyNow+' كيلو من المخزون تلقائياً ✅'); window.location.href=waUrl; }
+function sendOrder(){ if(role!=='sales'){ alert('🔒 إرسال أمر الصرف على المبيعات فقط'); return; } if(!lines.length && !last){ alert('أضف صنف أولاً'); return; } if(!last) preview(); var deduct=deductStockForOrder(last.lines); if(!deduct.ok){ alert('❌ لا يكفي المخزون\n🍯 '+deduct.prod+'\nالمتوفر: '+deduct.avail+' كيلو'); return; } var txt=buildOrder(); autoTransferInvoice('sent'); pend.unshift({no:invNo, cust:last.cust, phone:last.phone, pay:last.pay, total:last.total, lines:JSON.parse(JSON.stringify(last.lines)), txt:txt, deducted:true, date:new Date().toLocaleString('ar-YE')}); save(); render(); renderPend(); renderInvoices(); fill(); var waUrl='https://wa.me/'+waFull(WA.order)+'?text='+encodeURIComponent(txt); $('waDirectLink').href=waUrl; $('orderTxt').textContent=txt; $('waStatus').textContent='✅ تم الخصم التلقائي + الترحيل للمدير + واتساب - ووصل لكل الأجهزة ☁️'; var totalNow=last.total, noNow=invNo; var qtyNow=0; last.lines.forEach(function(l){ qtyNow+=l.qty; }); lines=[]; $('iLines').innerHTML=''; $('iTotal').textContent='الإجمالي: 0'; alert('✅ تم الإرسال + الخصم التلقائي\n🧾 '+noNow+'\n💰 '+totalNow+' ر.ي\n📦 تم خصم '+qtyNow+' كيلو من المخزون تلقائياً ✅'); window.location.href=waUrl; }
 function copyOrder(){ var t=buildOrder(); if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ alert('✅ تم النسخ'); }); }
 function renderPend(){ var el=$('pendList'); if(!pend.length){ el.innerHTML='لا توجد أوامر'; return; } el.innerHTML=''; pend.forEach(function(o,i){ var deductedLabel=o.deducted?'<br><b style="color:#0E7A3D">✅ تم الخصم تلقائياً من المخزون</b>':'<br><b style="color:#92400E">⏳ بانتظار الخصم اليدوي</b>'; var btn=''; if(role=='warehouse'){ if(o.deducted) btn='<button type="button" class="btn g" onclick="doPend('+i+')">✅ تأكيد استلام - تم الخصم مسبقاً</button>'; else btn='<button type="button" class="btn g" onclick="doPend('+i+')">📤 تنفيذ صرف + خصم ✅</button>'; } if(role=='sales') btn=o.deducted?'✅ تم الخصم تلقائياً':'⏳ بانتظار المخازن'; if(role=='admin') btn=o.deducted?'✅ تم الخصم تلقائياً':'👁️ إشراف'; el.innerHTML+='<div class="card"><b>📩 '+o.no+' - '+o.cust+' - '+o.total+' ر.ي</b>'+deductedLabel+'<br>'+o.lines.map(function(l){ return l.prod+' - '+l.kgLabel; }).join('<br>')+'<br>'+btn+'</div>'; }); }
 function doPend(i){ if(role!=='warehouse'){ alert('🔒 تأكيد الصرف على المخازن فقط'); return; } var o=pend[i]; if(o.deducted){ if(!confirm('✅ تأكيد استلام أمر الصرف؟\nالكمية مخصومة أصلاً تلقائياً')) return; pend.splice(i,1); save(); render(); renderPend(); alert('✅ تم تأكيد الاستلام'); return; } for(var k=0;k<o.lines.length;k++){ var p=P.find(function(x){ return x.name==o.lines[k].prod; }); if(!p || o.lines[k].qty>p.qty){ alert('لا يكفي المخزون - '+o.lines[k].prod); return; } } o.lines.forEach(function(l){ var p=P.find(function(x){ return x.name==l.prod; }); p.qty=Math.round((p.qty-l.qty)*100)/100; }); pend.splice(i,1); save(); render(); renderPend(); alert('✅ تم الصرف - المخازن'); }
-setInterval(function(){ if(role!=='admin') return; var before=invoices.length; reloadData(); if(invoices.length!==before){ renderInvoices(); updateAdminStats(); $('newInvAlert').classList.remove('hidden'); setTimeout(function(){ $('newInvAlert').classList.add('hidden'); }, 5000); } else { renderInvoices(); updateAdminStats(); } }, 5000);
-document.addEventListener('visibilitychange', function(){ if(!document.hidden && role=='admin'){ reloadData(); renderInvoices(); updateAdminStats(); } });
-window.addEventListener('storage', function(e){ if(e.key=='QALISI_INV' && role=='admin'){ reloadData(); renderInvoices(); updateAdminStats(); } });
+startCloudSync();
 refreshWaLabels(); fill(); render(); calcSale(); loadPrices(); updateReqInfo(); renderReqs(); renderInvoices(); renderSettings();
 </script>
 </body>
